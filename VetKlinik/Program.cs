@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +12,38 @@ builder.Services.AddControllersWithViews();
 var baglantiDizesi = builder.Configuration.GetConnectionString("VarsayilanBaglanti");
 builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlite(baglantiDizesi));
 
+// Identity: kullanıcılar Kullanici sınıfında, roller hazır IdentityRole sınıfında tutulur.
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
+    {
+        // Ödevde admin şifresi "sau" olarak istendiği için şifre kurallarını gevşetiyoruz.
+        // Varsayılan kurallar (en az 6 karakter, rakam, büyük harf, özel karakter) "sau"yu reddederdi.
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 1;
+
+        // Aynı e-postayla ikinci bir hesap açılamasın
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddEntityFrameworkStores<UygulamaDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>();
+
+// Giriş gerektiren sayfaya girişsiz gelen kullanıcı nereye yönlendirilsin?
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
+
 var app = builder.Build();
+
+// Uygulama açılırken veritabanını güncelle ve başlangıç verilerini (roller, admin, hizmetler...) ekle
+using (var scope = app.Services.CreateScope())
+{
+    await SeedData.VerileriOlusturAsync(scope.ServiceProvider);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -23,6 +56,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// Önce "kimsin?" (Authentication), sonra "buna yetkin var mı?" (Authorization). Sıra önemli.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

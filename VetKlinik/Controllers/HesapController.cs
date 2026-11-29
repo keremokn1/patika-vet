@@ -1,0 +1,106 @@
+// Kayıt olma, giriş yapma ve çıkış yapma işlemleri.
+// Identity'nin hazır sayfaları yerine kendi basit controller'ımızı kullanıyoruz ki her adımı anlatabilelim.
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Models;
+using VetKlinik.ViewModels;
+
+namespace VetKlinik.Controllers
+{
+    public class HesapController : Controller
+    {
+        private readonly UserManager<Kullanici> _kullaniciYoneticisi;   // kullanıcı oluşturma, rol ekleme
+        private readonly SignInManager<Kullanici> _girisYoneticisi;     // giriş/çıkış, çerez
+
+        public HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
+        {
+            _kullaniciYoneticisi = kullaniciYoneticisi;
+            _girisYoneticisi = girisYoneticisi;
+        }
+
+        [HttpGet]
+        public IActionResult Kayit()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Kayit(KayitViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            // Kullanıcı adı olarak e-postayı kullanıyoruz; kullanıcı ayrıca bir ad uydurmak zorunda kalmasın
+            var kullanici = new Kullanici { UserName = model.Email, Email = model.Email, AdSoyad = model.AdSoyad };
+            var sonuc = await _kullaniciYoneticisi.CreateAsync(kullanici, model.Sifre);
+
+            if (!sonuc.Succeeded)
+            {
+                foreach (var hata in sonuc.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, hata.Description);
+                }
+                return View(model);
+            }
+
+            // Siteden kayıt olan herkes "Uye" olur. Admin ve Veteriner hesaplarını sadece admin açar.
+            await _kullaniciYoneticisi.AddToRoleAsync(kullanici, "Uye");
+            await _girisYoneticisi.SignInAsync(kullanici, isPersistent: false);
+
+            TempData["Mesaj"] = $"Hoş geldin {kullanici.AdSoyad}! Hesabın oluşturuldu.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpGet]
+        public IActionResult Giris(string? returnUrl = null)
+        {
+            // Giriş gerektiren bir sayfadan yönlendirildiyse, girişten sonra oraya geri döneceğiz
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Giris(GirisViewModel model, string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            if (!ModelState.IsValid) return View(model);
+
+            // lockoutOnFailure: false → yanlış şifrede hesap kilitlenmesin (ödev için yeterli)
+            var sonuc = await _girisYoneticisi.PasswordSignInAsync(model.Email, model.Sifre, model.BeniHatirla, lockoutOnFailure: false);
+
+            if (!sonuc.Succeeded)
+            {
+                // Hangisinin yanlış olduğunu söylemiyoruz; böylece kayıtlı e-postalar tahmin edilemez
+                ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
+                return View(model);
+            }
+
+            // Url.IsLocalUrl: sadece kendi sitemize yönlendir, dışarıdan verilen bir adrese değil
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Çıkış POST ile yapılır; GET olsaydı başka bir site bir <img> etiketiyle kullanıcıyı çıkış yaptırabilirdi
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cikis()
+        {
+            await _girisYoneticisi.SignOutAsync();
+            TempData["Mesaj"] = "Çıkış yaptın. Yine bekleriz!";
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Giriş yapmış ama yetkisi olmayan bir sayfaya girmeye çalışan kullanıcı buraya gelir
+        [HttpGet]
+        public IActionResult ErisimEngellendi()
+        {
+            return View();
+        }
+    }
+}
