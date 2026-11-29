@@ -1,7 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Veritabanı: bağlantı dizesi appsettings.json'dan okunur. SQLite tek bir dosyadır, parola gerekmez.
+var baglantiDizesi = builder.Configuration.GetConnectionString("VarsayilanBaglanti");
+builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlite(baglantiDizesi));
 
 var app = builder.Build();
 

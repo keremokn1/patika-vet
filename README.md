@@ -6,7 +6,7 @@
 | **Öğrenci No** | B251210354|
 | **Ad Soyad** | KEREM OKAN|
 | **Ders Grubu** | 1/A|
-| **GitHub Bağlantısı** | |
+| **GitHub Bağlantısı** | github.com/keremokn1/patika-vet|
 
 ## Proje Hakkında
 
