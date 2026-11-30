@@ -104,7 +104,7 @@ namespace VetKlinik.Data
             await VeterinerEkleAsync(db, kullaniciYoneticisi, "Dr. Mehmet Kaya", "mehmet.kaya@patikavet.com", "Cerrahi",
                 new[] { "Genel Muayene", "Kısırlaştırma", "Diş Taşı Temizliği" }, haftaIci, 10, 18);
 
-            await VeterinerEkleAsync(db, kullaniciYoneticisi, "Dr. Zeynep Arslan", "zeynep.arslan@patikavet.com", "Egzotik Hayvan",
+            await VeterinerEkleAsync(db, kullaniciYoneticisi, "Dr. Emre Arslan", "emre.arslan@patikavet.com", "Egzotik Hayvan",
                 new[] { "Egzotik Hayvan Muayenesi", "Aşı Uygulaması" }, saliPersembeCumartesi, 10, 16);
         }
 

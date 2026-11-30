@@ -15,3 +15,7 @@ Hayvan sahipleri üye olup evcil hayvanlarını sisteme ekleyebilir, aşı takvi
 Veterinerler kendi randevularını onaylayıp reddedebilir ve muayene sonrası not girebilir; yönetici ise hizmetleri, hekimleri ve çalışma saatlerini yönetip raporları inceleyebilir.
 Proje ASP.NET Core MVC, Entity Framework Core (SQLite) ve ASP.NET Core Identity ile geliştirilmekte, veriler ayrıca bir REST API üzerinden sunulmaktadır.
 Ek olarak bir MCP sunucusu sayesinde kullanıcılar kendi yapay zekâ asistanlarından randevu ve aşı bilgilerine ulaşabilecektir.
+
+## Tasarım ilhamı
+
+Ana sayfanın düzeni ve görsel hissi, Dribbble'daki "Tenderline Vet" konseptinden (Juan Pablo Devis) esinlenmiştir. Yalnızca düzen ve his alınmıştır; marka adı, metinler ve fotoğraflar bu projeye aittir.

@@ -1,0 +1,15 @@
+@* İç sayfaların ortak başlığı: "03 / RANDEVULARIM" etiketi, lime serif başlık ve kısa çizgi.
+   Kullanım: <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "01", Etiket = "HİZMETLER", Baslik = "Hizmetler." }' /> *@
+@model SayfaBasligiModel
+
+<div class="sayfa-basligi">
+    <div class="etiket">
+        @if (!string.IsNullOrEmpty(Model.Numara))
+        {
+            <span>@Model.Numara <span class="lime">/</span> </span>
+        }
+        @Model.Etiket
+    </div>
+    <h1>@Model.Baslik</h1>
+    <span class="kisa-cizgi"></span>
+</div>

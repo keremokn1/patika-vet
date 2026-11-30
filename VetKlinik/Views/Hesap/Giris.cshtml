@@ -1,36 +1,44 @@
-@* Giriş formu. returnUrl gizli alanda taşınır ki girişten sonra kullanıcı istediği sayfaya dönsün. *@
+@* Giriş sayfası: solda dev başlık, sağda cam kart içinde form.
+   returnUrl formun adresinde taşınır ki girişten sonra kullanıcı istediği sayfaya dönsün. *@
 @model GirisViewModel
 @{
     ViewData["Title"] = "Giriş Yap";
 }
 
-<h1>Giriş Yap</h1>
+<section class="giris-sahne">
+    <div class="row w-100 g-5 align-items-center">
+        <div class="col-lg-6">
+            <div class="etiket soluk mb-4">Hesap <span class="lime">/</span> Giriş</div>
+            <h1 class="serif-baslik">Tekrar<br /><span class="lime">hoş geldin.</span></h1>
+        </div>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-lg-5 offset-lg-1">
+            <div class="krem-kart">
+                <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="form-koyu">
+                    <div asp-validation-summary="ModelOnly"></div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Sifre" class="form-label"></label>
-                <input asp-for="Sifre" class="form-control" />
-                <span asp-validation-for="Sifre" class="text-danger"></span>
-            </div>
-            <div class="mb-3 form-check">
-                <input asp-for="BeniHatirla" class="form-check-input" />
-                <label asp-for="BeniHatirla" class="form-check-label"></label>
-            </div>
+                    <div class="mb-4">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Sifre" class="text-danger"></span>
+                    </div>
+                    <div class="mb-4 form-check">
+                        <input asp-for="BeniHatirla" class="form-check-input" />
+                        <label asp-for="BeniHatirla" class="form-check-label"></label>
+                    </div>
 
-            <button type="submit" class="btn btn-primary">Giriş Yap</button>
-        </form>
-        <p class="mt-3">Hesabın yok mu? <a asp-action="Kayit">Kayıt ol</a></p>
+                    <button type="submit" class="btn-lime w-100 justify-content-between">Giriş Yap <span class="ok">→</span></button>
+                </form>
+                <p class="alt-link mb-0">Hesabın yok mu? <a asp-action="Kayit">Kayıt ol</a></p>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

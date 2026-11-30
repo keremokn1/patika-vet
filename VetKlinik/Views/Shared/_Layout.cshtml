@@ -1,75 +1,109 @@
-﻿<!DOCTYPE html>
+﻿@* Bütün sayfaların ortak iskeleti: üst menü, mesaj alanı ve footer.
+   Ana sayfa ViewData["GovdeSinifi"] = "ana-sayfa" verir; böylece menü hero fotoğrafının üstüne biner. *@
+@using Microsoft.AspNetCore.Identity
+@* Menüde ad soyadı gösterebilmek için kullanıcıyı veritabanından okuyan Identity servisi *@
+@inject UserManager<Kullanici> KullaniciYoneticisi
+@{
+    // "Randevu Al" sayfası Adım 9'da yapılacak; o zamana kadar girişsiz kullanıcı Giriş'e, girişli kullanıcı hizmetlere gider
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var randevuLinki = girisYapti ? Url.Action("Index", "Home", null, null, null, "hizmetler") : Url.Action("Giris", "Hesap");
+
+    // User.Identity.Name e-postayı verir (kullanıcı adı olarak e-postayı kullanıyoruz); ad soyad için kullanıcı kaydını okuyoruz
+    var aktifKullanici = girisYapti ? await KullaniciYoneticisi.GetUserAsync(User) : null;
+    var gorunenAd = aktifKullanici?.AdSoyad ?? User.Identity?.Name;
+}
+<!DOCTYPE html>
+@* lang="tr" şart: yoksa büyük harfe çevirmede "i" harfi "I" olur ("HİZMETLER" yerine "HIZMETLER") *@
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VetKlinik</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] · PATİKA / VET</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@ViewData["GovdeSinifi"]">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark ust-menu">
+            <div class="container-fluid p-0">
+                <a class="navbar-brand logo" asp-controller="Home" asp-action="Index">Patika <span class="lime">/</span> Vet</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    @* Giriş durumuna göre sağ tarafta farklı linkler *@
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
+
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav ms-auto align-items-lg-center etiket">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="klinik">Kliniğimiz</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimler</a></li>
+
+                        @* Rol sayfaları (Hayvanlarım, Randevularım, Yönetim Paneli...) yapıldıkça buraya eklenecek *@
+                        @if (girisYapti)
                         {
-                            <li class="nav-item">
-                                <span class="nav-link text-dark">@User.Identity.Name</span>
+                            <li class="nav-item kullanici-adi">
+                                @gorunenAd
+                                @if (User.IsInRole("Admin")) { <span class="lime">· Admin</span> }
+                                else if (User.IsInRole("Veteriner")) { <span class="lime">· Veteriner</span> }
                             </li>
                             <li class="nav-item">
-                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+                                <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                                    <button type="submit" class="nav-link btn-metin etiket">Çıkış</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
                         }
+
+                        <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                            <a class="btn-lime kucuk" href="@randevuLinki">Randevu Al</a>
+                        </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @* İşlem sonrası bilgi mesajı (ör. "Çıkış yaptın"); bir sonraki sayfada bir kez görünür *@
-            @if (TempData["Mesaj"] != null)
-            {
-                <div class="alert alert-success">@TempData["Mesaj"]</div>
-            }
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    @* İşlem sonrası bilgi mesajı; bir sonraki sayfada bir kez görünür *@
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="mesaj">@TempData["Mesaj"]</div>
+    }
+    @if (TempData["Hata"] != null)
+    {
+        <div class="mesaj hata">@TempData["Hata"]</div>
+    }
+
+    @* Ana sayfa bölümleri tam genişlik; diğer sayfalara kenar boşluğu verilir *@
+    <main role="main" class="@(ViewData["GovdeSinifi"] as string == "ana-sayfa" ? "" : "ic-sayfa")">
+        @RenderBody()
+    </main>
+
+    <footer class="site-alt">
+        <div class="site-alt-ust">
+            <a class="logo" asp-controller="Home" asp-action="Index">Patika <span class="lime">/</span> Vet</a>
+            <nav class="site-alt-menu etiket">
+                <a asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="klinik">Kliniğimiz</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimler</a>
+                <span class="cizgi"></span>
+            </nav>
+            <div class="pati-rozet-alan">
+                @* Pati rozeti: Adım 14'te CSS 3D madalyon olarak scroll ile dönecek *@
+                <span class="pati-rozet" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="currentColor"><ellipse cx="16" cy="21" rx="6.5" ry="5.5" /><ellipse cx="8" cy="13" rx="2.6" ry="3.4" /><ellipse cx="13" cy="8.5" rx="2.6" ry="3.4" /><ellipse cx="19" cy="8.5" rx="2.6" ry="3.4" /><ellipse cx="24" cy="13" rx="2.6" ry="3.4" /></svg>
+                </span>
+                <span class="etiket">Aynı dostlar<br />daha aydınlık<br />günler</span>
+            </div>
+        </div>
+        <div class="site-alt-alt etiket soluk">
+            <span>Bağımsız</span><span>·</span><span>Mahalle kliniği</span><span>·</span><span>Daha aydınlık bir yarın için</span>
+            <span class="ms-auto">&copy; 2026 Patika / Vet</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

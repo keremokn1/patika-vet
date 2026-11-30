@@ -1,31 +1,1337 @@
-html {
-  font-size: 14px;
+/* PATİKA / VET — sitenin tek stil dosyası.
+   Sıra: değişkenler → fontlar → temel → ortak parçalar (menü, buton, etiket, daire, sahne)
+   → ana sayfa bölümleri (1-9) → iç sayfalar (başlık, form, tablo, rozet, mesaj, giriş) → footer → mobil */
+
+/* ===== RENK DEĞİŞKENLERİ (ana-sayfa.md) ===== */
+:root {
+    --lacivert: #0f1a2b;       /* koyu bölümler */
+    --lacivert-acik: #1a2840;  /* input zemini, hover */
+    --krem: #efebe3;           /* koyu zeminde metin + açık bölüm zemini */
+    --krem-koyu: #e3ddd1;      /* krem üstündeki şekiller */
+    --murekkep: #14202f;       /* krem üstündeki yazı */
+    --lime: #e8f27a;           /* vurgu kelime, hap buton */
+    --kiremit: #b5604a;        /* "Acil" kartı, küçük vurgular, hata */
+    --soluk: #9aa3b8;          /* ikincil metin (koyu zeminde) */
+    --cizgi: rgba(255, 255, 255, .18);
+    --cizgi-koyu: rgba(20, 32, 47, .18);
+
+    --font-baslik: "Playfair Display", Georgia, serif;
+    --font-govde: "Jost", "Segoe UI", sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
+/* ===== FONTLAR (yerel dosyalar; internet olmadan da çalışır) =====
+   Her font iki dosyaya bölünmüş: "latin" (a-z, ç, ö, ü, ı) ve "latin-ext" (ş, ğ, İ...).
+   unicode-range sayesinde tarayıcı ikinci dosyayı sadece o harfler sayfada varsa indirir. */
+@font-face {
+    font-family: "Jost";
+    src: url("../fonts/jost-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122, U+2190-2193;
+}
+@font-face {
+    font-family: "Jost";
+    src: url("../fonts/jost-latin-ext-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0100-024F, U+20A0-20C0;
+}
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-latin-wght-normal.woff2") format("woff2");
+    font-weight: 400 900;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122, U+2190-2193;
+}
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-latin-ext-wght-normal.woff2") format("woff2");
+    font-weight: 400 900;
+    font-display: swap;
+    unicode-range: U+0100-024F, U+20A0-20C0;
+}
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: italic;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122, U+2190-2193;
+}
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-latin-ext-wght-italic.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: italic;
+    font-display: swap;
+    unicode-range: U+0100-024F, U+20A0-20C0;
+}
+
+/* ===== TEMEL ===== */
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: var(--lacivert);
+    color: var(--krem);
+    font-family: var(--font-govde);
+    min-height: 100vh;
+    overflow-x: hidden;   /* sayfadan taşan dev daireler yatay kaydırma çubuğu açmasın */
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Film greni: düz dijital renk yerine hafif kâğıt dokusu (studyo-isigi.md). Tıklamaları engellemez. */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: color .3s;
+}
+
+a:hover {
+    color: var(--lime);
+}
+
+.lime { color: var(--lime); }
+.kiremit { color: var(--kiremit); }
+.soluk { color: var(--soluk); }
+
+/* ===== PATİ İMLEÇ =====
+   Tıklanabilir her şeyin üstünde fare imleci pati olur. Pati, resim dosyası yerine CSS içine gömülü küçük bir SVG:
+   lime dolgu + koyu kenar → hem lacivert hem krem zeminde görünür. "16 16" imlecin tıklama noktası (patinin ortası).
+   Tarayıcı SVG imleci gösteremezse virgülden sonraki normal el imlecine (pointer) döner. */
+a[href], button, [role="button"], label, select,
+input[type="checkbox"], input[type="radio"], input[type="submit"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%23e8f27a' stroke='%2314202f' stroke-width='1.5'%3E%3Cellipse cx='16' cy='21' rx='6.5' ry='5.5'/%3E%3Cellipse cx='7.5' cy='13' rx='2.8' ry='3.6'/%3E%3Cellipse cx='12.8' cy='7.5' rx='2.8' ry='3.6'/%3E%3Cellipse cx='19.2' cy='7.5' rx='2.8' ry='3.6'/%3E%3Cellipse cx='24.5' cy='13' rx='2.8' ry='3.6'/%3E%3C/g%3E%3C/svg%3E") 16 16, pointer;
+}
+
+/* Pasif butonlarda pati çıkmasın */
+button:disabled {
+    cursor: not-allowed;
+}
+
+/* Klavye ile gezenler için odak çerçevesi */
+a:focus-visible, button:focus-visible {
+    outline: 1px solid var(--lime);
+    outline-offset: 3px;
+}
+
+/* ===== YAZI STİLLERİ ===== */
+/* Küçük büyük-harf etiket: çok aralıklı, 10-11px */
+.etiket {
+    text-transform: uppercase;
+    letter-spacing: .3em;
+    font-size: .68rem;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+/* Etiketin önüne/arkasına 40px ince çizgi */
+.etiket-cizgili {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.etiket-cizgili::after {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background-color: currentColor;
+    opacity: .6;
+}
+
+.etiket-cizgili.once::after { display: none; }
+
+.etiket-cizgili.once::before {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background-color: currentColor;
+    opacity: .6;
+}
+
+/* Büyük serif başlık: kalın değil, sıkı satır aralığı */
+.serif-baslik {
+    font-family: var(--font-baslik);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 5.5vw, 5rem);
+    line-height: .95;
+    letter-spacing: -.02em;
+    margin: 0;
+}
+
+/* El yazısı vurgu (italik, eğik) */
+.el-yazisi {
+    font-family: var(--font-baslik);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* ===== BUTONLAR ===== */
+/* Hap buton: lime zemin, lacivert yazı, sağda ok */
+.btn-lime {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: var(--lime);
+    color: var(--lacivert);
+    border: 0;
+    border-radius: 999px;
+    padding: .95rem 1.9rem;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: .72rem;
+    font-weight: 600;
+    transition: background-color .3s;
+}
+
+.btn-lime:hover, .btn-lime:focus {
+    background-color: #d6e163;
+    color: var(--lacivert);
+}
+
+.btn-lime .ok {
+    transition: transform .3s;
+}
+
+.btn-lime:hover .ok {
+    transform: translateX(4px);
+}
+
+.btn-lime.kucuk {
+    padding: .7rem 1.4rem;
+}
+
+/* Düz metin buton (Çıkış, Vazgeç) */
+.btn-metin {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+}
+
+/* ===== ÜST MENÜ ===== */
+.ust-menu {
+    position: relative;
+    z-index: 10;
+    padding: 1.75rem 3rem;
+}
+
+/* Ana sayfada menü hero fotoğrafının üstüne biner */
+.ana-sayfa .ust-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+.logo {
+    font-family: var(--font-baslik);
+    font-size: 1.35rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--krem);
+}
+
+.logo:hover {
+    color: var(--krem);
+}
+
+.ust-menu .nav-link {
+    color: var(--krem);
+    padding: .5rem 1rem !important;
+}
+
+.ust-menu .nav-link:hover {
+    color: var(--lime);
+}
+
+.ust-menu .kullanici-adi {
+    color: var(--soluk);
+    padding: .5rem 1rem;
+}
+
+.ust-menu .navbar-toggler {
+    border-color: var(--cizgi);
+}
+
+/* ===== DEV İNCE DAİRE (bölüm kenarından taşan süs) ===== */
+.dev-daire {
+    position: absolute;
+    border: 1px solid var(--cizgi);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.bolum-krem .dev-daire {
+    border-color: var(--cizgi-koyu);
+}
+
+/* Bölümlerin sağ kenarında alt alta küçük kelimeler */
+.kenar-kelimeler {
+    position: absolute;
+    z-index: 2;
+}
+
+.kenar-kelimeler::after {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 1px;
+    background-color: currentColor;
+    opacity: .6;
+    margin-top: .9rem;
+}
+
+/* ===== BÖLÜM ZEMİNLERİ ===== */
+.bolum {
+    position: relative;
+    overflow: hidden;   /* dev daireler bölümün dışına taşmasın */
+}
+
+.bolum-krem {
+    background-color: var(--krem);
+    color: var(--murekkep);
+}
+
+/* Koyu "sahne": arkadan vuran yumuşak mavi stüdyo ışığı + altta zemin gölgesi (studyo-isigi.md) */
+.sahne {
+    --isik-x: 60%;
+    --isik-y: 35%;
+    background:
+        radial-gradient(ellipse 65% 55% at var(--isik-x) var(--isik-y), rgba(78, 104, 170, .32) 0%, rgba(78, 104, 170, .12) 38%, transparent 70%),
+        radial-gradient(ellipse 120% 70% at 50% 115%, rgba(0, 0, 0, .55), transparent 60%),
+        var(--lacivert);
+}
+
+.sahne[data-isik="sol"] { --isik-x: 25%; }
+.sahne[data-isik="orta"] { --isik-x: 50%; }
+.sahne[data-isik="sag"] { --isik-x: 75%; }
+
+/* Bölümlerin iç boşluğu */
+.bolum-ic {
+    position: relative;
+    z-index: 2;
+    padding: 6rem 4rem;
+}
+
+/* ===== ANA SAYFA BÖLÜMLERİ ===== */
+
+/* --- 1. Hero --- */
+.hero {
+    min-height: clamp(560px, 90vh, 960px);   /* ~90vh; çok uzun ekranlarda sınırsız büyümesin */
+    display: flex;
+    align-items: center;
+    background:
+        radial-gradient(ellipse 50% 60% at 35% 45%, rgba(78, 104, 170, .18), transparent 70%),
+        var(--lacivert);
+}
+
+/* Fotoğraf sol-ortada; siyah fon "screen" ile zemine karışır, sağ kenarı maskeyle yumuşakça kaybolur */
+.hero-foto {
+    position: absolute;
+    top: -6%;
+    left: -10%;
+    width: 78%;
+    height: 112%;
+    object-fit: cover;
+    object-position: 86% 22%;   /* köpeğin başı üst-sol alana gelsin */
+    filter: brightness(1.3) contrast(1.05);   /* siyah fonlu fotoğraf koyu zeminde biraz aydınlansın */
+    mix-blend-mode: screen;
+    /* İki maske kesişir: soldan/sağdan yumuşak geçiş + altta zemine karışma. Fotoğrafın kenarı çizgi gibi görünmez. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%, #000 72%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 35%, #000 72%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 100%);
+    mask-composite: intersect;
+}
+
+/* --- 2. Dinlemek (krem) --- */
+.dinlemek {
+    min-height: 600px;
+}
+
+.dinlemek .bolum-ic {
+    display: flex;
+    align-items: center;
+    min-height: 600px;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+}
+
+.dinlemek-metin {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+}
+
+.dinlemek-metin .serif-baslik {
+    font-size: clamp(3rem, 6vw, 5.6rem);
+    margin: 2.5rem 0 2rem;
+}
+
+.dinlemek-metin p {
+    max-width: 440px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+/* Organik blob: asimetrik border-radius ile yumuşak damla şekli */
+.dinlemek-blob {
+    position: absolute;
+    top: -8%;
+    right: 12%;
+    width: 46%;
+    height: 116%;
+    border-radius: 34% 66% 42% 58% / 58% 38% 62% 42%;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.dinlemek-blob img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 35%;
+    transform: scale(1.35);   /* sadece kafa ve burun görünsün diye büyütülmüş */
+    transform-origin: 70% 35%;
+}
+
+.dinlemek-daire {
+    width: 420px;
+    height: 420px;
+    top: 50%;
+    right: -230px;
+    transform: translateY(-50%);
+    background-color: var(--krem-koyu);
+    border: 0;
+}
+
+.dinlemek-kenar {
+    top: 42%;
+    right: 3rem;
+}
+
+/* --- 3. Hizmetler (lacivert sahne + sağda karartılmış fotoğraf) --- */
+.hizmetler-foto {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    filter: saturate(.5) brightness(.45);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+
+.hizmetler .serif-baslik {
+    margin: 1.75rem 0 0;
+}
+
+/* Üç tanıtım kartı: farklı şekil ve renklerde, hafif kaydırılmış dizilim */
+/* Kartlar yan yana ama birbirinin üstüne biner: negatif margin + z-index. Koyu kart ortada, en önde ve yukarıda. */
+.tanitim-kartlari {
+    display: flex;
+    align-items: flex-end;
+    margin-top: 4.5rem;
+}
+
+.tanitim-kartlari .tanitim-kart {
+    flex: 1 1 0;
+}
+
+.tanitim-kart {
+    position: relative;
+    padding: 2.5rem 2.25rem;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.tanitim-kart h3 {
+    font-family: var(--font-baslik);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 1.5rem;
+    letter-spacing: .02em;
+    line-height: 1.05;
+    margin: 1.25rem 0 .75rem;
+}
+
+.tanitim-kart p {
+    margin: 0;
+    line-height: 1.55;
+    max-width: 260px;
+}
+
+/* Krem blob */
+.tanitim-kart.krem {
+    background-color: var(--krem);
+    color: var(--murekkep);
+    /* Piksel yarıçaplar: şekil yumuşak ama elips kadar daralmaz, metin içeride kalır */
+    border-radius: 170px 220px 130px 200px / 150px 170px 130px 170px;
+    min-height: 380px;
+    padding: 3.5rem 5rem 3.5rem 4rem;
+    margin-right: -3.5rem;
+    z-index: 1;
+}
+
+/* Koyu dikdörtgen */
+.tanitim-kart.koyu {
+    background-color: var(--lacivert);   /* opak: arkasındaki kartın içinden görünmesin */
+    border: 1px solid var(--cizgi);
+    border-radius: 22px;
+    min-height: 420px;
+    flex-grow: .8;
+    transform: translateY(-3.5rem);
+    z-index: 3;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8);
+}
+
+/* Kiremit blob */
+.tanitim-kart.kiremit-kart {
+    background-color: var(--kiremit);
+    color: var(--krem);
+    border-radius: 220px 150px 190px 170px / 170px 150px 180px 150px;
+    min-height: 400px;
+    padding: 3.5rem 3.5rem 3.5rem 5.5rem;
+    margin-left: -3.5rem;
+    z-index: 2;
+}
+
+/* Kartlardaki ince çizgili çizimler: kartın üst kısmında, yazının üstünde */
+.kart-cizim {
+    display: block;
+    width: 140px;
+    height: auto;
+    margin: 0 0 1.25rem auto;
+    opacity: .8;
+}
+
+.tanitim-kart.koyu .kart-cizim {
+    width: 170px;
+    margin: 0 auto 1.5rem 0;
+}
+
+/* Kart ikonları: daire içinde basit SVG */
+.ikon-daire {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+}
+
+.ikon-daire svg {
+    width: 24px;
+    height: 24px;
+}
+
+.ikon-daire.dolu-lime {
+    background-color: var(--lime);
+    border-color: var(--lime);
+    color: var(--lacivert);
+}
+
+/* Veritabanındaki tüm hizmetler: ince satırlar (ad · süre · ücret) */
+.hizmet-listesi {
+    margin-top: 4.5rem;
+    border-top: 1px solid var(--cizgi);
+}
+
+.hizmet-satir {
+    display: grid;
+    grid-template-columns: 3rem 1fr 8rem 8rem;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--cizgi);
+}
+
+.hizmet-satir .ad {
+    font-family: var(--font-baslik);
+    font-size: 1.35rem;
+}
+
+.hizmet-satir .aciklama {
+    display: block;
+    font-family: var(--font-govde);
+    font-size: .85rem;
+    color: var(--soluk);
+    margin-top: .2rem;
+}
+
+.hizmet-satir .ucret {
+    font-family: var(--font-baslik);
+    font-size: 1.35rem;
+    text-align: right;
+}
+
+/* --- 4. Ne beklemelisiniz (krem) --- */
+.adimlar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) 1.1fr;
+    gap: 0;
+    margin-top: 2.5rem;
+}
+
+.adim {
+    padding: 0 2.5rem;
+    border-left: 1px solid var(--cizgi-koyu);
+}
+
+.adim:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.adim .no {
+    font-family: var(--font-baslik);
+    font-size: 2.4rem;
+    line-height: 1;
+}
+
+.adim h3 {
+    font-family: var(--font-baslik);
+    font-weight: 400;
+    font-size: 1.9rem;
+    margin: .5rem 0 1rem;
+}
+
+.adim p {
+    margin: 0;
+    line-height: 1.6;
+    max-width: 260px;
+}
+
+/* --- 5. Hekimlerimiz --- */
+/* Kemer çerçeve: üstü tam yuvarlak; alt kısım degrade ile zemine karışır, arkasında hafif hale ışığı */
+.hekim-foto {
+    position: relative;
+    height: 420px;
+    border-radius: 999px 999px 24px 24px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(78, 104, 170, .35), transparent 65%),
+        var(--lacivert-acik);
+    margin-bottom: 1.75rem;
+}
+
+.hekim-foto .foto {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 20%;
+}
+
+.hekim-foto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(15, 26, 43, .85));
+}
+
+.hekim-foto .bas-harfler {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-baslik);
+    font-style: italic;
+    font-size: 4rem;
+    color: var(--soluk);
+}
+
+.hekim-kart .ad {
+    font-family: var(--font-baslik);
+    font-weight: 400;
+    font-size: 1.9rem;
+    margin: .6rem 0 .5rem;
+}
+
+.hekim-kart .hizmetleri {
+    color: var(--soluk);
+    font-size: .92rem;
+    margin: 0;
+}
+
+/* --- 6. Hikâye --- */
+.hikaye {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    min-height: 560px;
+}
+
+.hikaye-foto {
+    position: relative;
+    background-size: cover;
+    background-position: center 45%;
+}
+
+/* Sıcak ışıklı fotoğrafın altını koyulaştır ki el yazısı okunsun */
+.hikaye-foto::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(35deg, rgba(15, 26, 43, .8) 0%, rgba(15, 26, 43, .35) 40%, transparent 70%);
+}
+
+.hikaye-el-yazisi {
+    position: absolute;
+    left: 3rem;
+    bottom: 3rem;
+    margin: 0;
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    color: var(--krem);
+    transform: rotate(-8deg);
+    transform-origin: left bottom;
+}
+
+.hikaye-metin {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 4rem;
+}
+
+.hikaye-metin .serif-baslik {
+    font-size: clamp(2.6rem, 4.5vw, 4.4rem);
+    margin-bottom: 2rem;
+}
+
+.hikaye-metin p {
+    max-width: 320px;
+    line-height: 1.6;
+}
+
+.hikaye-metin .yaprak {
+    position: absolute;
+    top: 2.5rem;
+    right: 2.5rem;
+    width: 70px;
+    opacity: .6;
+}
+
+/* --- 7. Patika tanıtımı (açık gri stüdyo) --- */
+.pati-tanitim {
+    background: radial-gradient(circle at 30% 50%, #ececec 0%, #bdbdbd 60%, #9a9a9a 100%);
+    color: #151515;
+}
+
+.pati-ic {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+}
+
+.pati-karakter {
+    width: 200px;
+    flex-shrink: 0;
+}
+
+.pati-tanitim .serif-baslik {
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+}
+
+.asistan-alt-baslik {
+    font-size: 1.3rem;
+    margin: .75rem 0 .75rem;
+}
+
+.pati-tanitim p {
+    max-width: 520px;
+    line-height: 1.6;
+}
+
+/* --- 8. CTA --- */
+.cta {
+    min-height: 560px;
+    display: flex;
+    align-items: center;
+}
+
+.cta-foto {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 55%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+    filter: saturate(.75) brightness(.6);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%);
+    mask-image: linear-gradient(90deg, transparent, #000 50%);
+}
+
+.cta-baslik {
+    font-size: clamp(3rem, 6.5vw, 6.2rem);
+}
+
+/* --- 9. Klinik bilgisi şeridi --- */
+.klinik-serit .bolum-ic {
+    padding-top: 4rem;
+    padding-bottom: 3rem;
+}
+
+.klinik-serit .deger {
+    font-family: var(--font-baslik);
+    font-size: 1.4rem;
+    margin: .5rem 0 0;
+}
+
+.koordinat {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .75rem;
+    letter-spacing: .12em;
+    color: var(--soluk);
+    line-height: 1.8;
+    margin: .5rem 0 0;
+}
+
+/* Köpek profili çizgi çizimi (line art) */
+.cizim-kopek {
+    width: 100%;
+    max-width: 260px;
+    margin-left: auto;
+    color: var(--murekkep);
+    opacity: .75;
+}
+
+.hero-icerik {
+    position: relative;
+    z-index: 2;
+    margin-left: 58%;
+    padding-top: 4rem;
+}
+
+.hero-baslik {
+    font-size: clamp(3.5rem, 7vw, 7rem);
+}
+
+.hero-alt-satir {
+    margin: 2rem 0 2.25rem;
+    color: var(--soluk);
+}
+
+/* Sağ kenardan taşan dev ince daire */
+.hero-daire {
+    width: 560px;
+    height: 560px;
+    top: 50%;
+    right: -380px;
+    transform: translateY(-50%);
+}
+
+.hero-kenar {
+    top: 30%;
+    right: 3rem;
+}
+
+.hero-sol-alt {
+    position: absolute;
+    left: 3rem;
+    bottom: 3rem;
+    z-index: 2;
+}
+
+/* ===== İÇ SAYFALAR ===== */
+.ic-sayfa {
+    min-height: 70vh;
+    padding: 1rem 3rem 5rem;
+}
+
+/* _SayfaBasligi */
+.sayfa-basligi {
+    padding: 2.5rem 0 1rem;
+}
+
+.sayfa-basligi .etiket {
+    color: var(--soluk);
+}
+
+.sayfa-basligi h1 {
+    font-family: var(--font-baslik);
+    font-weight: 400;
+    color: var(--lime);
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    line-height: 1;
+    margin: .75rem 0 0;
+}
+
+.kisa-cizgi {
+    display: block;
+    width: 40px;
+    height: 1px;
+    background-color: var(--cizgi);
+    margin: 1.25rem 0;
+}
+
+/* Cam kart: koyu zeminde yarı saydam kart, üst kenarda ince ışık yansıması */
+.cam-kart {
+    position: relative;
+    background: rgba(15, 26, 43, .55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--cizgi);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 40px 80px -40px rgba(0, 0, 0, .7);
+}
+
+/* Krem kart: koyu sayfada açık renkli form kartı (Giriş, Kayıt, Randevu Al) */
+.krem-kart {
+    background-color: var(--krem);
+    color: var(--murekkep);
+    border-radius: 28px;
+    padding: 2.5rem;
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .7);
+}
+
+/* ===== FORMLAR (.form-koyu: koyu zemin, .krem-kart içinde açık zemin) ===== */
+.form-koyu .form-label {
+    text-transform: uppercase;
+    letter-spacing: .25em;
+    font-size: .68rem;
+    font-weight: 500;
+    color: var(--soluk);
+}
+
+.form-koyu .form-control, .form-koyu .form-select {
+    background-color: var(--lacivert-acik);
+    color: var(--krem);
+    border: 0;
+    border-bottom: 1px solid var(--cizgi);
+    border-radius: 0;
+    padding: .75rem .9rem;
+}
+
+.form-koyu .form-control:focus, .form-koyu .form-select:focus {
+    background-color: var(--lacivert-acik);
+    color: var(--krem);
+    border-bottom-color: var(--lime);
+    box-shadow: none;
+}
+
+.form-koyu .form-check-input:checked {
+    background-color: var(--lime);
+    border-color: var(--lime);
+}
+
+/* Krem kartın içindeki form: zemin şeffaf, yazılar mürekkep, odakta mürekkep alt çizgi */
+.krem-kart .form-koyu .form-label {
+    color: var(--murekkep);
+    opacity: .7;
+}
+
+.krem-kart .form-koyu .form-control {
+    background-color: transparent;
+    color: var(--murekkep);
+    border-bottom-color: var(--cizgi-koyu);
+    padding-left: 0;
+}
+
+.krem-kart .form-koyu .form-control:focus {
+    background-color: transparent;
+    color: var(--murekkep);
+    border-bottom-color: var(--murekkep);
+}
+
+.krem-kart .form-koyu .form-check-input {
+    border-color: var(--cizgi-koyu);
+}
+
+.krem-kart .form-koyu .form-check-input:checked {
+    background-color: var(--murekkep);
+    border-color: var(--murekkep);
+}
+
+/* Doğrulama mesajları: kiremit, küçük */
+.form-koyu .text-danger, .form-koyu .field-validation-error, .form-koyu .validation-summary-errors {
+    color: var(--kiremit) !important;
+    font-size: .85rem;
+}
+
+.form-koyu .validation-summary-errors ul {
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-koyu .input-validation-error {
+    border-bottom-color: var(--kiremit) !important;
+}
+
+/* ===== TABLOLAR (.tablo-koyu) ===== */
+.tablo-koyu {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--krem);
+    --bs-table-hover-bg: var(--lacivert-acik);
+    --bs-table-hover-color: var(--krem);
+    --bs-table-border-color: var(--cizgi);
+}
+
+.tablo-koyu thead th {
+    text-transform: uppercase;
+    letter-spacing: .25em;
+    font-size: .68rem;
+    font-weight: 500;
+    color: var(--soluk);
+}
+
+/* ===== DURUM ROZETLERİ ===== */
+.rozet {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .75rem;
+    border: 1px solid var(--krem);
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    font-size: .66rem;
+    font-weight: 600;
+}
+
+.rozet-bekliyor { border-color: var(--lime); color: var(--lime); }
+.rozet-onaylandi { background-color: var(--lime); border-color: var(--lime); color: var(--lacivert); }
+.rozet-tamamlandi { border-color: var(--krem); color: var(--krem); }
+.rozet-reddedildi, .rozet-iptaledildi { border-color: var(--kiremit); color: var(--kiremit); }
+
+.rozet-reddedildi::before, .rozet-iptaledildi::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--kiremit);
+}
+
+/* ===== UYARI MESAJLARI (TempData) ===== */
+.mesaj {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .04);
+    padding: .8rem 1.4rem;
+    margin: 1rem 3rem;
+}
+
+.mesaj::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--lime);
+    flex-shrink: 0;
+}
+
+.mesaj.hata::before {
+    background-color: var(--kiremit);
+}
+
+/* Ana sayfada mesaj, hero'nun üstüne binen menünün altına gelsin */
+.ana-sayfa .mesaj {
+    position: absolute;
+    top: 6rem;
+    left: 0;
+    right: 0;
+    z-index: 11;
+    background: rgba(15, 26, 43, .85);
+}
+
+/* ===== GİRİŞ / KAYIT ===== */
+.giris-sahne {
+    min-height: 72vh;
+    display: flex;
+    align-items: center;
+    padding: 2rem 0 4rem;
+}
+
+/* Krem kart üstünde lime buton zor okunur; formdaki ana buton mürekkep zeminli olsun */
+.krem-kart .btn-lime {
+    background-color: var(--murekkep);
+    color: var(--krem);
+}
+
+.krem-kart .btn-lime:hover {
+    background-color: #24344a;
+    color: var(--krem);
+}
+
+.giris-sahne .serif-baslik {
+    font-size: clamp(3rem, 7vw, 6rem);
+}
+
+.giris-sahne .alt-link {
+    margin-top: 1.5rem;
+    opacity: .75;
+}
+
+.giris-sahne .alt-link a {
+    border-bottom: 1px solid currentColor;
+}
+
+/* ===== FOOTER ===== */
+.site-alt {
+    border-top: 1px solid var(--cizgi);
+    padding: 2.5rem 3rem 2rem;
+    background-color: var(--lacivert);
+}
+
+.site-alt-ust {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+}
+
+.site-alt .logo {
+    font-size: 1.9rem;
+}
+
+.site-alt-menu {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-left: auto;
+}
+
+.site-alt-menu .cizgi {
+    width: 60px;
+    height: 1px;
+    background-color: var(--cizgi);
+}
+
+.pati-rozet-alan {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pati-rozet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--krem);
+    border-radius: 50%;
+}
+
+.pati-rozet svg {
+    width: 26px;
+    height: 26px;
+}
+
+.site-alt-alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+/* ===== MOBİL (992px altı) ===== */
+@media (max-width: 991.98px) {
+    .ust-menu, .ic-sayfa {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    /* Açılan hamburger menü fotoğrafın üstünde okunur olsun */
+    .ust-menu .navbar-collapse {
+        background-color: rgba(15, 26, 43, .95);
+        border-radius: 18px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .bolum-ic {
+        padding: 4rem 1.25rem;
+    }
+
+    .mesaj {
+        margin: 1rem 1.25rem;
+    }
+
+    .krem-kart {
+        padding: 1.75rem;
+    }
+
+    .site-alt {
+        padding: 2rem 1.25rem;
+    }
+
+    .site-alt-ust {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+
+    .site-alt-menu {
+        margin-left: 0;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+    }
+
+    /* Ana sayfa bölümleri alt alta */
+    /* Hero: fotoğraf üstte tam genişlik akışın içinde, başlık onun altında */
+    .hero {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    .hero-foto {
+        position: relative;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: clamp(320px, 52vh, 520px);
+        object-position: 80% 30%;
+        /* Mobilde sadece alt kenar zemine karışsın (yanlarda maske yok, tam genişlik) */
+        -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+    }
+
+    .hero-icerik {
+        margin: -2.5rem 0 0;   /* başlık fotoğrafın soluk alt kenarına hafifçe biner */
+        padding: 0 1.25rem 3.5rem;
+    }
+
+    .dinlemek .bolum-ic {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: auto;
+    }
+
+    /* Blob mobilde akışa girer ve yumuşak köşeli dikdörtgen olur */
+    .dinlemek-blob {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: auto;
+        height: 320px;
+        margin: 0 1.25rem 3rem;
+        border-radius: 40px 120px 40px 120px;
+        order: 2;
+    }
+
+    .dinlemek {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .adimlar {
+        grid-template-columns: 1fr;
+    }
+
+    .tanitim-kartlari {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.25rem;
+    }
+
+    /* Masaüstündeki "flex: 1 1 0" sütun düzeninde yüksekliği sıfırdan başlatır; mobilde içerik kadar uzasın */
+    .tanitim-kartlari .tanitim-kart {
+        flex: none;
+    }
+
+    /* Dar ekranda büyük piksel yarıçaplar metni köşeden dışarı iter; sade ve küçük yarıçap kullan */
+    .tanitim-kart.krem, .tanitim-kart.koyu, .tanitim-kart.kiremit-kart {
+        margin: 0;
+        transform: none;
+        min-height: 0;
+        padding: 2.75rem 2.25rem 3rem;
+    }
+
+    .tanitim-kart.krem {
+        border-radius: 56px 80px 56px 80px;
+    }
+
+    .tanitim-kart.kiremit-kart {
+        border-radius: 80px 56px 80px 56px;
+    }
+
+    .tanitim-kart p {
+        max-width: none;
+    }
+
+    .kart-cizim, .tanitim-kart.koyu .kart-cizim {
+        width: 120px;
+        margin: 0 0 1rem;
+    }
+
+    .adim, .adim:first-child {
+        padding: 1.5rem 0;
+        border-left: 0;
+        border-top: 1px solid var(--cizgi-koyu);
+    }
+
+    .hizmet-satir {
+        grid-template-columns: 2rem 1fr auto;
+    }
+
+    .hizmet-satir > .etiket:nth-child(3) {
+        display: none;   /* süreyi mobilde gizle, satır sığsın */
+    }
+
+    .hekim-foto {
+        height: 360px;
+    }
+
+    .hikaye {
+        grid-template-columns: 1fr;
+    }
+
+    .hikaye-foto {
+        min-height: 380px;
+    }
+
+    .hikaye-metin {
+        padding: 3.5rem 1.25rem;
+    }
+
+    .pati-ic {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2rem;
+    }
+
+    /* CTA: fotoğraf akışa girer, başlığın üstünde tam genişlik görünür */
+    .cta {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    .cta-foto {
+        position: relative;
+        width: 100%;
+        height: clamp(280px, 48vh, 460px);
+        filter: saturate(.8) brightness(.75);
+        -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 75%, transparent 100%);
+    }
+
+    .cta .bolum-ic {
+        padding-top: 1.5rem;
+    }
 }

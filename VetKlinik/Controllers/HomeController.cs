@@ -1,14 +1,39 @@
+// Ana sayfa. Hizmetleri, hekimleri ve klinik bilgisini veritabanından okuyup view'a verir.
+// Sadece okuma yaptığı ve iş kuralı olmadığı için servis yerine DbContext doğrudan kullanılıyor.
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly UygulamaDbContext _db;
+
+    public HomeController(UygulamaDbContext db)
     {
-        return View();
+        _db = db;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = new AnaSayfaViewModel
+        {
+            Hizmetler = await _db.Hizmetler.OrderBy(h => h.Id).ToListAsync(),
+
+            // Include: hekim kartında verdiği hizmetlerin adlarını da göstereceğiz
+            Veterinerler = await _db.Veterinerler
+                .Include(v => v.Hizmetler)
+                .OrderBy(v => v.AdSoyad)
+                .ToListAsync(),
+
+            Klinik = await _db.Klinikler.FirstOrDefaultAsync()
+        };
+
+        return View(model);
     }
 
     public IActionResult Privacy()

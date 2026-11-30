@@ -3,6 +3,7 @@
     ViewData["Title"] = "Erişim Engellendi";
 }
 
-<h1>Erişim Engellendi</h1>
-<p>Bu sayfayı görüntüleme yetkin yok.</p>
-<a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Ana sayfaya dön</a>
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Etiket = "Hesap", Baslik = "Erişim engellendi." }' />
+
+<p class="soluk mb-4">Bu sayfayı görüntüleme yetkin yok. Farklı bir hesapla giriş yapmayı deneyebilirsin.</p>
+<a asp-controller="Home" asp-action="Index" class="btn-lime">Ana Sayfaya Dön <span class="ok">→</span></a>
