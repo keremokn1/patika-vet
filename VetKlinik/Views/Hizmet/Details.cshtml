@@ -1,0 +1,30 @@
+@* Tek bir hizmetin ayrıntıları: bilgiler, bu hizmeti veren hekimler ve randevu sayısı. *@
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "01", Etiket = "Hizmetler · Detay", Baslik = Model.Ad + "." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Süre</dt>
+                <dd>@Model.SureDakika dakika</dd>
+                <dt>Ücret</dt>
+                <dd>@Model.Ucret.ToString("N2") ₺</dd>
+                <dt>Açıklama</dt>
+                <dd>@(string.IsNullOrEmpty(Model.Aciklama) ? "—" : Model.Aciklama)</dd>
+                <dt>Veren hekimler</dt>
+                <dd>@(Model.Veterinerler.Count == 0 ? "Henüz atanmış hekim yok" : string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad)))</dd>
+                <dt>Randevu sayısı</dt>
+                <dd>@ViewBag.RandevuSayisi</dd>
+            </dl>
+            <div class="form-alt">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-lime kucuk">Düzenle <span class="ok">→</span></a>
+                <a asp-action="Index" class="metin-link">Listeye dön</a>
+            </div>
+        </div>
+    </div>
+</div>

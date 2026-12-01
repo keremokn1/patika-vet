@@ -1,0 +1,43 @@
+@* Admin için hizmet yönetim tablosu: listeleme + Detay / Düzenle / Sil linkleri. *@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmet Yönetimi";
+}
+
+<div class="ust-satir">
+    <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "01", Etiket = "Hizmetler · Yönetim", Baslik = "Hizmet yönetimi." }' />
+    <a class="btn-lime kucuk" asp-action="Create">Yeni Hizmet <span class="ok">→</span></a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover tablo-koyu align-middle">
+        <thead>
+            <tr>
+                <th>Hizmet</th>
+                <th>Süre</th>
+                <th>Ücret</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hizmet in Model)
+            {
+                <tr>
+                    <td>@hizmet.Ad</td>
+                    <td>@hizmet.SureDakika dk</td>
+                    <td>@hizmet.Ucret.ToString("N2") ₺</td>
+                    <td class="text-end islem-linkleri">
+                        <a asp-action="Details" asp-route-id="@hizmet.Id">Detay</a>
+                        <a asp-action="Edit" asp-route-id="@hizmet.Id">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@hizmet.Id" class="tehlike">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz hizmet yok. "Yeni Hizmet" ile ilkini ekleyin.</p>
+}

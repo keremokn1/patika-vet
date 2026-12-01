@@ -1,0 +1,27 @@
+@* Hizmet düzenleme formu (Admin). Id gizli alanda taşınır ki hangi kaydın güncelleneceği bilinsin. *@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Düzenle";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "01", Etiket = "Hizmetler · Düzenle", Baslik = "Hizmeti düzenle." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-koyu">
+                <input type="hidden" asp-for="Id" />
+                <partial name="_HizmetForm" model="Model" />
+                <p class="form-not">Ücret değişikliği sadece yeni randevulara yansır; alınmış randevular eski ücretiyle kalır.</p>
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-action="Index" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

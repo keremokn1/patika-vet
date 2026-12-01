@@ -34,11 +34,21 @@
 
                 <div class="collapse navbar-collapse" id="anaMenu">
                     <ul class="navbar-nav ms-auto align-items-lg-center etiket">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Hizmet" asp-action="Liste">Hizmetler</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="klinik">Kliniğimiz</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimler</a></li>
 
                         @* Rol sayfaları (Hayvanlarım, Randevularım, Yönetim Paneli...) yapıldıkça buraya eklenecek *@
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+                                <button type="button" class="nav-link btn-metin etiket dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Edit">Klinik Bilgileri</a></li>
+                                </ul>
+                            </li>
+                        }
                         @if (girisYapti)
                         {
                             <li class="nav-item kullanici-adi">

@@ -24,9 +24,11 @@ namespace VetKlinik.Models
         public string Telefon { get; set; } = string.Empty;
 
         // Sadece saat lazım, tarih gereksiz olduğu için TimeOnly kullanıyoruz
+        [Required(ErrorMessage = "Açılış saati zorunludur.")]
         [Display(Name = "Açılış Saati")]
         public TimeOnly AcilisSaati { get; set; }
 
+        [Required(ErrorMessage = "Kapanış saati zorunludur.")]
         [Display(Name = "Kapanış Saati")]
         public TimeOnly KapanisSaati { get; set; }
     }

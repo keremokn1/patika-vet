@@ -266,6 +266,18 @@ a:focus-visible, button:focus-visible {
     border-color: var(--cizgi);
 }
 
+/* Admin "Yönetim" açılır menüsü: Bootstrap'in gri koyu menüsü yerine lacivert cam görünüm */
+.ust-menu .dropdown-menu {
+    --bs-dropdown-bg: rgba(15, 26, 43, .95);
+    --bs-dropdown-border-color: var(--cizgi);
+    --bs-dropdown-link-color: var(--krem);
+    --bs-dropdown-link-hover-bg: var(--lacivert-acik);
+    --bs-dropdown-link-hover-color: var(--lime);
+    --bs-dropdown-link-active-bg: var(--lacivert-acik);
+    border-radius: 14px;
+    font-size: .72rem;
+}
+
 /* ===== DEV İNCE DAİRE (bölüm kenarından taşan süs) ===== */
 .dev-daire {
     position: absolute;
@@ -996,6 +1008,135 @@ a:focus-visible, button:focus-visible {
     color: var(--soluk);
 }
 
+/* Tablodaki işlem linkleri: renkli buton yığını yerine aralarında nokta olan düz metin */
+.islem-linkleri a {
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    font-size: .68rem;
+    color: var(--krem);
+    text-decoration: none;
+}
+
+.islem-linkleri a + a::before {
+    content: "·";
+    margin: 0 .6rem;
+    color: var(--soluk);
+}
+
+.islem-linkleri a.tehlike:hover {
+    color: var(--kiremit);
+}
+
+/* ===== YÖNETİM / CRUD SAYFALARI ===== */
+/* Başlık solda, "Yeni ..." butonu sağda */
+.ust-satir {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.sayfa-aciklama {
+    max-width: 38rem;
+    color: var(--soluk);
+    margin-bottom: 2.5rem;
+}
+
+/* Kaydet + Vazgeç satırı */
+.form-alt {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    margin-top: 1.5rem;
+}
+
+.metin-link {
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: .7rem;
+    color: var(--soluk);
+    text-decoration: none;
+}
+
+.form-not {
+    font-family: var(--font-baslik);
+    font-style: italic;
+    color: var(--soluk);
+    font-size: .95rem;
+}
+
+/* Silme butonu: kiremit çerçeveli hap (lime'ı "tehlikeli" işlemde kullanmıyoruz) */
+.btn-sil {
+    background: none;
+    border: 1px solid var(--kiremit);
+    color: var(--kiremit);
+    border-radius: 999px;
+    padding: .8rem 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: .72rem;
+    font-weight: 600;
+    transition: background-color .3s, color .3s;
+}
+
+.btn-sil:hover {
+    background-color: var(--kiremit);
+    color: var(--krem);
+}
+
+/* Detay ve silme sayfalarındaki "etiket: değer" listesi */
+.bilgi-listesi {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: .9rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.bilgi-listesi dt {
+    text-transform: uppercase;
+    letter-spacing: .25em;
+    font-size: .68rem;
+    font-weight: 500;
+    color: var(--soluk);
+    padding-top: .2rem;
+}
+
+.bilgi-listesi dd {
+    margin: 0;
+}
+
+/* Herkese açık hizmet kartları */
+.hizmet-kart {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.hizmet-kart h2 {
+    margin: .75rem 0 0;
+    font-size: .85rem;
+}
+
+.hizmet-kart p {
+    color: var(--soluk);
+    flex-grow: 1;
+}
+
+.hizmet-kart-alt {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid var(--cizgi);
+    padding-top: 1rem;
+}
+
+.hizmet-kart .ucret {
+    font-family: var(--font-baslik);
+    font-size: 1.6rem;
+}
+
 /* ===== DURUM ROZETLERİ ===== */
 .rozet {
     display: inline-flex;
@@ -1173,6 +1314,16 @@ a:focus-visible, button:focus-visible {
 
     .krem-kart {
         padding: 1.75rem;
+    }
+
+    /* Detay listesi: etiket üstte, değer altında */
+    .bilgi-listesi {
+        grid-template-columns: 1fr;
+        gap: .2rem;
+    }
+
+    .bilgi-listesi dd {
+        margin-bottom: .8rem;
     }
 
     .site-alt {

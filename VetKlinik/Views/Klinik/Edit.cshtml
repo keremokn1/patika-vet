@@ -1,0 +1,57 @@
+@* Klinik bilgileri formu (Admin). Tabloda tek kayıt var; Id gizli alanda taşınır. *@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "08", Etiket = "Yönetim · Klinik", Baslik = "Klinik bilgileri." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <form asp-action="Edit" method="post" class="form-koyu">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Adres" class="form-label"></label>
+                    <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Adres" class="text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon" class="text-danger"></span>
+                </div>
+
+                @* type="time": tarayıcının saat seçicisini açar *@
+                <div class="row">
+                    <div class="col-sm-6 mb-4">
+                        <label asp-for="AcilisSaati" class="form-label"></label>
+                        <input asp-for="AcilisSaati" type="time" class="form-control" />
+                        <span asp-validation-for="AcilisSaati" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 mb-4">
+                        <label asp-for="KapanisSaati" class="form-label"></label>
+                        <input asp-for="KapanisSaati" type="time" class="form-control" />
+                        <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-controller="Home" asp-action="Index" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

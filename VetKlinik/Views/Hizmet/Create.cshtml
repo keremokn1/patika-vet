@@ -1,0 +1,25 @@
+@* Yeni hizmet ekleme formu (Admin). *@
+@model Hizmet
+@{
+    ViewData["Title"] = "Yeni Hizmet";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "01", Etiket = "Hizmetler · Yeni", Baslik = "Yeni hizmet." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <form asp-action="Create" method="post" class="form-koyu">
+                <partial name="_HizmetForm" model="Model" />
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-action="Index" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

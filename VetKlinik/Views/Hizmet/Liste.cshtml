@@ -1,0 +1,33 @@
+@* Herkese açık hizmetler sayfası: her hizmet numaralı bir cam kartta, süre ve ücretiyle. *@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "01", Etiket = "Hizmetler", Baslik = "Hizmetler." }' />
+
+<p class="sayfa-aciklama">Koruyucu bakımdan operasyona kadar kliniğimizde verilen bütün hizmetler. Süreler, randevu planlamasında kullanılan ortalama sürelerdir.</p>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz hizmet eklenmemiş.</p>
+}
+
+<div class="row g-4">
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        var hizmet = Model[i];
+        <div class="col-md-6 col-xl-4">
+            <article class="cam-kart hizmet-kart">
+                <span class="etiket soluk">@((i + 1).ToString("00")) <span class="kiremit">/</span></span>
+                <h2 class="etiket">@hizmet.Ad</h2>
+                <span class="kisa-cizgi"></span>
+                <p>@hizmet.Aciklama</p>
+                <div class="hizmet-kart-alt">
+                    <span class="etiket soluk">@hizmet.SureDakika dk</span>
+                    <span class="ucret">@hizmet.Ucret.ToString("N0") ₺</span>
+                </div>
+            </article>
+        </div>
+    }
+</div>

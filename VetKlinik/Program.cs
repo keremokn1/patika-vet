@@ -5,8 +5,12 @@ using VetKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// MVC. Model bağlayıcının hazır İngilizce mesajlarından ("The field X must be a number.") Türkçe olanlarını kullanıyoruz.
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(alan => $"{alan} alanına geçerli bir sayı girin.");
+    options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\", {alan} için geçerli bir değer değil.");
+});
 
 // Veritabanı: bağlantı dizesi appsettings.json'dan okunur. SQLite tek bir dosyadır, parola gerekmez.
 var baglantiDizesi = builder.Configuration.GetConnectionString("VarsayilanBaglanti");
