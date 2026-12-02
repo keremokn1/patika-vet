@@ -1,0 +1,38 @@
+@* Silme onay sayfası. Hekimin randevusu varsa silme butonu hiç gösterilmez, nedeni yazılır. *@
+@model Veteriner
+@{
+    ViewData["Title"] = "Hekimi Sil";
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "02", Etiket = "Hekimler · Sil", Baslik = "Hekimi sil." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Hekim</dt>
+                <dd>@Model.AdSoyad</dd>
+                <dt>Uzmanlık</dt>
+                <dd>@Model.UzmanlikAlani</dd>
+            </dl>
+
+            @if (randevuSayisi > 0)
+            {
+                <div class="mesaj hata mx-0">Bu hekime ait @randevuSayisi randevu olduğu için silinemez. Geçmiş randevular ve raporlar bozulmasın diye silmeye izin verilmiyor.</div>
+                <div class="form-alt">
+                    <a asp-action="Index" class="metin-link">Listeye dön</a>
+                </div>
+            }
+            else
+            {
+                <p>Hekim kaydı, çalışma saatleri ve giriş hesabı silinecek. Bu işlem geri alınamaz.</p>
+                <form asp-action="Delete" method="post" class="form-alt">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn-sil">Evet, sil</button>
+                    <a asp-action="Index" class="metin-link">Vazgeç</a>
+                </form>
+            }
+        </div>
+    </div>
+</div>

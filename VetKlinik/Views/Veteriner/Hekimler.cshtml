@@ -1,0 +1,49 @@
+@* Herkese açık "Hekimlerimiz" sayfası: her hekim kemer çerçeveli bir kartta,
+   uzmanlığı, verdiği hizmetler ve çalıştığı günlerle. *@
+@using System.Globalization
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Hekimlerimiz";
+    var turkce = new CultureInfo("tr-TR");
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "02", Etiket = "Hekimler", Baslik = "Hekimlerimiz." }' />
+
+<p class="sayfa-aciklama">Dinlemek, muayene etmek ve sorularınızı yanıtlamak için zaman ayıran ekibimiz. Randevu alırken hekiminizi seçebilirsiniz.</p>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz hekim eklenmemiş.</p>
+}
+
+<div class="row g-4">
+    @foreach (var hekim in Model)
+    {
+        // Fotoğraf yoksa bozuk resim yerine baş harfler görünsün (ana sayfadaki kartla aynı yöntem)
+        var kelimeler = hekim.AdSoyad.Replace("Dr.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var basHarfler = string.Concat(kelimeler.Select(k => k[0]));
+
+        // Çalıştığı günler: aynı gün birden çok aralık olabilir, Distinct ile bir kez yazıyoruz
+        var gunler = hekim.MusaitlikSaatleri
+            .OrderBy(s => s.GunSirasi)
+            .Select(s => turkce.DateTimeFormat.GetAbbreviatedDayName(s.Gun))
+            .Distinct()
+            .ToList();
+
+        <div class="col-md-6 col-xl-4">
+            <article class="cam-kart hekim-kart">
+                <div class="hekim-foto">
+                    <span class="bas-harfler">@basHarfler</span>
+                    <div class="foto" style="background-image: url('/img/hekim-@(hekim.Id).jpg');"></div>
+                </div>
+                <span class="etiket soluk">@hekim.UzmanlikAlani</span>
+                <h2 class="ad">@hekim.AdSoyad</h2>
+                <p class="hizmetleri">@string.Join(" · ", hekim.Hizmetler.Select(h => h.Ad))</p>
+                <div class="hizmet-kart-alt mt-3">
+                    <span class="etiket soluk">Çalışma günleri</span>
+                    <span>@(gunler.Count == 0 ? "—" : string.Join(" · ", gunler))</span>
+                </div>
+            </article>
+        </div>
+    }
+</div>

@@ -1137,6 +1137,46 @@ a:focus-visible, button:focus-visible {
     font-size: 1.6rem;
 }
 
+/* Hekim formundaki hizmet checkbox'ları: dar ekranda tek, genişte iki sütun */
+.secim-listesi {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: .6rem 1.5rem;
+    padding-top: .5rem;
+}
+
+/* Hekim detayındaki tablo içi "Sil" butonu: işlem linkleriyle aynı görünüm */
+.islem-sil {
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    font-size: .68rem;
+    color: var(--soluk);
+}
+
+.islem-sil:hover {
+    color: var(--kiremit);
+}
+
+/* Çalışma saati ekleme formu: gün, başlangıç, bitiş ve buton yan yana */
+.musaitlik-form {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+    border-top: 1px solid var(--cizgi);
+    padding-top: 1.25rem;
+    margin-top: 1rem;
+}
+
+/* Hekimlerimiz sayfası: kemer fotoğraf cam kartın içinde biraz daha kısa */
+.hekim-kart.cam-kart .hekim-foto {
+    height: 340px;
+}
+
+.hekim-kart.cam-kart .ad {
+    font-size: 1.6rem;
+}
+
 /* ===== DURUM ROZETLERİ ===== */
 .rozet {
     display: inline-flex;
@@ -1294,6 +1334,15 @@ a:focus-visible, button:focus-visible {
     .ust-menu, .ic-sayfa {
         padding-left: 1.25rem;
         padding-right: 1.25rem;
+    }
+
+    /* Çalışma saati formu: gün tam satır, saatler yan yana, buton altta */
+    .musaitlik-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .musaitlik-form > div:first-of-type {
+        grid-column: 1 / -1;
     }
 
     /* Açılan hamburger menü fotoğrafın üstünde okunur olsun */

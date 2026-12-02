@@ -1,0 +1,26 @@
+@* Hekim düzenleme formu (Admin). Id gizli alanda taşınır ki hangi kaydın güncelleneceği bilinsin. *@
+@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Hekimi Düzenle";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "02", Etiket = "Hekimler · Düzenle", Baslik = "Hekimi düzenle." }' />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="cam-kart">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-koyu">
+                <input type="hidden" asp-for="Id" />
+                <partial name="_VeterinerForm" model="Model" />
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,69 @@
+@* Create ve Edit sayfalarının ortak form alanları.
+   Model.Id == 0 ise ekleme formudur: e-posta yazılabilir ve şifre alanı görünür.
+   Düzenlemede e-posta sadece okunur (giriş hesabı değişmesin), şifre alanı hiç çıkmaz. *@
+@model VeterinerFormViewModel
+@{
+    var yeniKayit = Model.Id == 0;
+}
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="row">
+    <div class="col-sm-6 mb-4">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" placeholder="Dr. Ad Soyad" />
+        <span asp-validation-for="AdSoyad" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-4">
+        <label asp-for="UzmanlikAlani" class="form-label"></label>
+        <select asp-for="UzmanlikAlani" class="form-select"
+                asp-items="@(new SelectList(VeterinerFormViewModel.UzmanlikAlanlari))">
+            <option value="">Seçin…</option>
+        </select>
+        <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-4">
+        <label asp-for="Email" class="form-label"></label>
+        @if (yeniKayit)
+        {
+            <input asp-for="Email" class="form-control" />
+        }
+        else
+        {
+            @* readonly: form yine de değeri gönderir ([Required] geçsin diye), ama kullanıcı değiştiremez *@
+            <input asp-for="Email" class="form-control" readonly />
+        }
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    @if (yeniKayit)
+    {
+        <div class="col-sm-6 mb-4">
+            <label asp-for="Sifre" class="form-label"></label>
+            <input asp-for="Sifre" class="form-control" />
+            <span asp-validation-for="Sifre" class="text-danger"></span>
+        </div>
+    }
+</div>
+
+@* Checkbox'ların hepsinin name'i aynı: işaretlenenlerin value'ları SecilenHizmetIdleri listesine dolar *@
+<div class="mb-4">
+    <label class="form-label">Verebildiği Hizmetler</label>
+    <div class="secim-listesi">
+        @foreach (var hizmet in Model.TumHizmetler)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SecilenHizmetIdleri"
+                       value="@hizmet.Id" id="hizmet-@hizmet.Id"
+                       checked="@Model.SecilenHizmetIdleri.Contains(hizmet.Id)" />
+                <label class="form-check-label" for="hizmet-@hizmet.Id">@hizmet.Ad</label>
+            </div>
+        }
+    </div>
+    @if (Model.TumHizmetler.Count == 0)
+    {
+        <p class="soluk">Henüz hizmet yok. Önce Yönetim › Hizmetler'den hizmet ekleyin.</p>
+    }
+</div>

@@ -1,0 +1,91 @@
+@* Hekim detayı (Admin): solda bilgiler, sağda haftalık çalışma saatleri.
+   Çalışma saati ekleme ve silme formları da bu sayfada; ayrı bir sayfaya gerek yok. *@
+@using System.Globalization
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    // Saatleri Pazartesi'den Pazar'a, aynı gün içinde de saate göre sırala
+    var saatler = Model.MusaitlikSaatleri.OrderBy(s => s.GunSirasi).ThenBy(s => s.Baslangic).ToList();
+    var turkce = new CultureInfo("tr-TR");
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "02", Etiket = "Hekimler · Detay", Baslik = Model.AdSoyad + "." }' />
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Uzmanlık</dt>
+                <dd>@Model.UzmanlikAlani</dd>
+                <dt>Giriş e-postası</dt>
+                <dd>@(Model.Kullanici?.Email ?? "Hesap yok")</dd>
+                <dt>Hizmetler</dt>
+                <dd>@(Model.Hizmetler.Count == 0 ? "Henüz hizmet seçilmedi" : string.Join(", ", Model.Hizmetler.Select(h => h.Ad)))</dd>
+            </dl>
+            <div class="form-alt">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-lime kucuk">Düzenle <span class="ok">→</span></a>
+                <a asp-action="Index" class="metin-link">Listeye dön</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <h2 class="etiket mb-3">Çalışma saatleri</h2>
+
+            @if (saatler.Count == 0)
+            {
+                <p class="soluk">Henüz çalışma saati yok. Bu hekime saat girilmeden randevu alınamaz.</p>
+            }
+            else
+            {
+                <table class="table tablo-koyu align-middle">
+                    <thead>
+                        <tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var saat in saatler)
+                        {
+                            <tr>
+                                <td>@saat.GunAdi</td>
+                                <td>@saat.Baslangic.ToString("HH:mm")</td>
+                                <td>@saat.Bitis.ToString("HH:mm")</td>
+                                <td class="text-end">
+                                    @* Silme bir veri değişikliği olduğu için link değil POST formu (AntiForgeryToken ile) *@
+                                    <form asp-action="MusaitlikSil" asp-route-id="@saat.Id" method="post">
+                                        <button type="submit" class="btn-metin islem-sil">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @* Yeni çalışma saati: gün + başlangıç + bitiş. Bitiş > başlangıç kontrolü sunucuda yapılır. *@
+            <form asp-action="MusaitlikEkle" method="post" class="form-koyu musaitlik-form">
+                <input type="hidden" name="VeterinerId" value="@Model.Id" />
+                <div>
+                    <label class="form-label" for="Gun">Gün</label>
+                    <select name="Gun" id="Gun" class="form-select">
+                        @* 1'den 7'ye: Pazartesi (1) ... Cumartesi (6), Pazar (7 % 7 = 0) *@
+                        @for (int i = 1; i <= 7; i++)
+                        {
+                            var gun = (DayOfWeek)(i % 7);
+                            <option value="@((int)gun)">@turkce.DateTimeFormat.GetDayName(gun)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="Baslangic">Başlangıç</label>
+                    <input type="time" name="Baslangic" id="Baslangic" class="form-control" value="09:00" required />
+                </div>
+                <div>
+                    <label class="form-label" for="Bitis">Bitiş</label>
+                    <input type="time" name="Bitis" id="Bitis" class="form-control" value="17:00" required />
+                </div>
+                <button type="submit" class="btn-lime kucuk">Ekle <span class="ok">+</span></button>
+            </form>
+        </div>
+    </div>
+</div>

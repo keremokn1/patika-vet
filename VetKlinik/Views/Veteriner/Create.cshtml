@@ -1,0 +1,26 @@
+@* Yeni hekim ekleme formu (Admin). Kaydedince hekime "Veteriner" rollü bir giriş hesabı da açılır. *@
+@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Yeni Hekim";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "02", Etiket = "Hekimler · Yeni", Baslik = "Yeni hekim." }' />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="cam-kart">
+            <form asp-action="Create" method="post" class="form-koyu">
+                <partial name="_VeterinerForm" model="Model" />
+                <p class="form-not">Hekim bu e-posta ve şifreyle giriş yapıp kendi randevularını görecek. Çalışma saatleri kayıttan sonra detay sayfasında girilir.</p>
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-action="Index" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

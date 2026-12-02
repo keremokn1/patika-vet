@@ -1,0 +1,45 @@
+@* Admin için hekim yönetim tablosu: listeleme + Detay / Düzenle / Sil linkleri. *@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Hekim Yönetimi";
+}
+
+<div class="ust-satir">
+    <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "02", Etiket = "Hekimler · Yönetim", Baslik = "Hekim yönetimi." }' />
+    <a class="btn-lime kucuk" asp-action="Create">Yeni Hekim <span class="ok">→</span></a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover tablo-koyu align-middle">
+        <thead>
+            <tr>
+                <th>Hekim</th>
+                <th>Uzmanlık</th>
+                <th>Giriş E-postası</th>
+                <th>Hizmet</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hekim in Model)
+            {
+                <tr>
+                    <td>@hekim.AdSoyad</td>
+                    <td>@hekim.UzmanlikAlani</td>
+                    <td class="soluk">@(hekim.Kullanici?.Email ?? "Hesap yok")</td>
+                    <td>@hekim.Hizmetler.Count</td>
+                    <td class="text-end islem-linkleri">
+                        <a asp-action="Details" asp-route-id="@hekim.Id">Detay</a>
+                        <a asp-action="Edit" asp-route-id="@hekim.Id">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@hekim.Id" class="tehlike">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz hekim yok. "Yeni Hekim" ile ilkini ekleyin.</p>
+}
