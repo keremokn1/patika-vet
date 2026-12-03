@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
 
+// İş kuralı servisleri. Scoped: her istek için bir tane oluşur, DbContext ile aynı ömürde yaşar.
+builder.Services.AddScoped<EvcilHayvanService>();
+
 var app = builder.Build();
 
 // Uygulama açılırken veritabanını güncelle ve başlangıç verilerini (roller, admin, hizmetler...) ekle
@@ -57,7 +61,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Gövdesi boş hata yanıtlarında (ör. NotFound()) tarayıcı beyaz sayfa göstermesin diye
+// istek bu sayfada yeniden çalıştırılır. Adres ve 404 durum kodu değişmez.
+app.UseStatusCodePagesWithReExecute("/Home/SayfaBulunamadi");
+
 app.UseHttpsRedirection();
+// MapStaticAssets sadece derleme anında var olan dosyaları sunar.
+// Kullanıcının sonradan yüklediği hayvan fotoğrafları (wwwroot/uploads) için UseStaticFiles da gerekli.
+app.UseStaticFiles();
 app.UseRouting();
 
 // Önce "kimsin?" (Authentication), sonra "buna yetkin var mı?" (Authorization). Sıra önemli.

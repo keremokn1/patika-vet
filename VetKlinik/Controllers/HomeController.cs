@@ -41,6 +41,13 @@ public class HomeController : Controller
         return View();
     }
 
+    // GET: /Home/SayfaBulunamadi  → 404 durumunda Program.cs'teki UseStatusCodePagesWithReExecute buraya yönlendirir.
+    // Adres çubuğu değişmez ve durum kodu yine 404 kalır; sadece boş beyaz sayfa yerine bu tasarım görünür.
+    public IActionResult SayfaBulunamadi()
+    {
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

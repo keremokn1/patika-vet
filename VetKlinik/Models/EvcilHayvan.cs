@@ -1,6 +1,7 @@
 // Üyenin kliniğe getirdiği hayvan. SahipId ile hangi kullanıcıya ait olduğu tutulur;
 // sahiplik kontrolü (başkasının hayvanını görememe) bu alana göre yapılır.
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetKlinik.Models
 {
@@ -43,5 +44,22 @@ namespace VetKlinik.Models
         public List<AsiKaydi> AsiKayitlari { get; set; } = new();
 
         public List<Randevu> Randevular { get; set; } = new();
+
+        // Kartlarda görünen yaş ("8 aylık", "3 yaşında"). Doğum tarihinden her seferinde hesaplanır;
+        // [NotMapped] olduğu için veritabanında sütunu yoktur.
+        [NotMapped]
+        public string YasMetni
+        {
+            get
+            {
+                var bugun = DateTime.Today;
+                int ay = (bugun.Year - DogumTarihi.Year) * 12 + bugun.Month - DogumTarihi.Month;
+                if (bugun.Day < DogumTarihi.Day) ay--;   // bu ayki doğum günü henüz gelmediyse
+
+                if (ay < 1) return "1 aylıktan küçük";
+                if (ay < 12) return $"{ay} aylık";
+                return $"{ay / 12} yaşında";
+            }
+        }
     }
 }

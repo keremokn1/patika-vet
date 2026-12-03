@@ -1,0 +1,27 @@
+@* Hayvan bilgilerini düzenleme (sadece sahibi). Fotoğraf seçilmezse eskisi kalır. *@
+@model EvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = "Düzenle · " + Model.Ad;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "04", Etiket = "Hayvanlarım · Düzenle", Baslik = Model.Ad + "." }' />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="cam-kart">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data" class="form-koyu">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="MevcutFotografYolu" />
+                <partial name="_EvcilHayvanForm" model="Model" />
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -38,7 +38,11 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="klinik">Kliniğimiz</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Hekimler">Hekimler</a></li>
 
-                        @* Rol sayfaları (Hayvanlarım, Randevularım, Yönetim Paneli...) yapıldıkça buraya eklenecek *@
+                        @* Rol sayfaları (Randevularım, Yönetim Paneli...) yapıldıkça buraya eklenecek *@
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
+                        }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item dropdown">
@@ -46,6 +50,7 @@
                                 <ul class="dropdown-menu dropdown-menu-dark">
                                     <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Hekimler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlar</a></li>
                                     <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Edit">Klinik Bilgileri</a></li>
                                 </ul>
                             </li>

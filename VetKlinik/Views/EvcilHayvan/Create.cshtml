@@ -1,0 +1,26 @@
+@* Yeni hayvan ekleme formu (Üye). Hayvan otomatik olarak giriş yapan kullanıcıya bağlanır. *@
+@model EvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = "Yeni Hayvan";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "04", Etiket = "Hayvanlarım · Yeni", Baslik = "Yeni dostumuz." }' />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="cam-kart">
+            @* enctype="multipart/form-data": dosya yükleyen formlarda zorunlu *@
+            <form asp-action="Create" method="post" enctype="multipart/form-data" class="form-koyu">
+                <partial name="_EvcilHayvanForm" model="Model" />
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                    <a asp-action="Index" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

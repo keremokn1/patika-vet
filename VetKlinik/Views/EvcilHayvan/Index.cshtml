@@ -1,0 +1,49 @@
+@* Hayvanlarım: her hayvan kemer çerçeveli fotoğraflı bir cam kartta, yaşı doğum tarihinden hesaplanır.
+   Admin aynı sayfada bütün hayvanları sahipleriyle birlikte görür ama ekleme butonu görmez. *@
+@model List<EvcilHayvan>
+@{
+    var adminMi = User.IsInRole("Admin");
+    ViewData["Title"] = adminMi ? "Tüm Hayvanlar" : "Hayvanlarım";
+    var baslik = adminMi ? "Tüm hayvanlar." : "Hayvanlarım.";
+}
+
+<div class="ust-satir">
+    <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "04", Etiket = "Hayvanlarım", Baslik = baslik }' />
+    @if (!adminMi)
+    {
+        <a class="btn-lime kucuk" asp-action="Create">Yeni Hayvan <span class="ok">→</span></a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz kayıtlı hayvan yok. @(adminMi ? "" : "\"Yeni Hayvan\" ile ilk dostunuzu ekleyin.")</p>
+}
+
+<div class="row g-4">
+    @foreach (var hayvan in Model)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <article class="cam-kart hayvan-kart">
+                <div class="kemer-foto">
+                    @if (string.IsNullOrEmpty(hayvan.FotografYolu))
+                    {
+                        @* Fotoğraf yoksa adın baş harfi görünsün *@
+                        <span class="bas-harfler">@hayvan.Ad.Substring(0, 1)</span>
+                    }
+                    else
+                    {
+                        <img class="foto" src="@hayvan.FotografYolu" alt="@hayvan.Ad" loading="lazy" />
+                    }
+                </div>
+                <span class="etiket soluk">@hayvan.Tur@(hayvan.Irk == null ? "" : " · " + hayvan.Irk) · @hayvan.YasMetni</span>
+                <h2 class="ad">@hayvan.Ad</h2>
+                @if (adminMi)
+                {
+                    <p class="soluk mb-0">Sahibi: @(hayvan.Sahip?.AdSoyad ?? "—")</p>
+                }
+                <a class="ok-daire" asp-action="Details" asp-route-id="@hayvan.Id" aria-label="@hayvan.Ad detayı">→</a>
+            </article>
+        </div>
+    }
+</div>

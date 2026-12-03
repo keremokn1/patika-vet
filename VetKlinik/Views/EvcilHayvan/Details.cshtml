@@ -1,0 +1,52 @@
+@* Hayvan detayı: solda kemer çerçeveli fotoğraf, sağda bilgiler.
+   Düzenle / Sil sadece sahibine (Üye) görünür; Admin sadece bakar. *@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var adminMi = User.IsInRole("Admin");
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "04", Etiket = "Hayvanlarım · Detay", Baslik = Model.Ad + "." }' />
+
+<div class="row g-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="kemer-foto buyuk">
+            @if (string.IsNullOrEmpty(Model.FotografYolu))
+            {
+                <span class="bas-harfler">@Model.Ad.Substring(0, 1)</span>
+            }
+            else
+            {
+                <img class="foto" src="@Model.FotografYolu" alt="@Model.Ad" />
+            }
+        </div>
+    </div>
+
+    <div class="col-md-7 col-lg-6">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Tür</dt>
+                <dd>@Model.Tur</dd>
+                <dt>Irk</dt>
+                <dd>@(Model.Irk ?? "Belirtilmedi")</dd>
+                <dt>Doğum tarihi</dt>
+                <dd>@Model.DogumTarihi.ToString("dd.MM.yyyy") <span class="soluk">(@Model.YasMetni)</span></dd>
+                <dt>Kilo</dt>
+                <dd>@Model.Kilo.ToString("0.##") kg</dd>
+                @if (adminMi)
+                {
+                    <dt>Sahibi</dt>
+                    <dd>@(Model.Sahip?.AdSoyad ?? "—") <span class="soluk">@Model.Sahip?.Email</span></dd>
+                }
+            </dl>
+            <div class="form-alt">
+                @if (!adminMi)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-lime kucuk">Düzenle <span class="ok">→</span></a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="metin-link tehlike">Sil</a>
+                }
+                <a asp-action="Index" class="metin-link">Listeye dön</a>
+            </div>
+        </div>
+    </div>
+</div>

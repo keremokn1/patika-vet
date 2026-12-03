@@ -1,0 +1,38 @@
+@* Silme onay sayfası. Hayvanın randevusu varsa silme butonu gösterilmez, nedeni yazılır. *@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Sil · " + Model.Ad;
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "04", Etiket = "Hayvanlarım · Sil", Baslik = "Kaydı sil." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Adı</dt>
+                <dd>@Model.Ad</dd>
+                <dt>Tür</dt>
+                <dd>@Model.Tur · @Model.YasMetni</dd>
+            </dl>
+
+            @if (randevuSayisi > 0)
+            {
+                <div class="mesaj hata mx-0">@Model.Ad adına @randevuSayisi randevu olduğu için silinemez. Hekimlerin geçmiş kayıtları bozulmasın diye silmeye izin verilmiyor.</div>
+                <div class="form-alt">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="metin-link">Geri dön</a>
+                </div>
+            }
+            else
+            {
+                <p>@Model.Ad, aşı kayıtları ve fotoğrafıyla birlikte silinecek. Bu işlem geri alınamaz.</p>
+                <form asp-action="Delete" method="post" class="form-alt">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn-sil">Evet, sil</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="metin-link">Vazgeç</a>
+                </form>
+            }
+        </div>
+    </div>
+</div>

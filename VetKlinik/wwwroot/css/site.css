@@ -1177,6 +1177,95 @@ a:focus-visible, button:focus-visible {
     font-size: 1.6rem;
 }
 
+/* --- Hayvanlarım (04) --- */
+/* Kemer çerçeveli fotoğraf: üstü tam yuvarlak, fotoğraf yoksa ortada baş harf */
+.kemer-foto {
+    position: relative;
+    height: 280px;
+    border-radius: 999px 999px 18px 18px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(78, 104, 170, .35), transparent 65%),
+        var(--lacivert-acik);
+    margin-bottom: 1.25rem;
+}
+
+.kemer-foto.buyuk {
+    height: 440px;
+}
+
+.kemer-foto .foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kemer-foto .bas-harfler {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-baslik);
+    font-style: italic;
+    font-size: 4.5rem;
+    color: var(--soluk);
+}
+
+.hayvan-kart {
+    position: relative;   /* sağ alttaki ok butonu buna göre konumlanır */
+    padding-bottom: 1.75rem;
+}
+
+.hayvan-kart .ad {
+    font-family: var(--font-baslik);
+    font-weight: 400;
+    font-size: 1.8rem;
+    margin: .5rem 0 .25rem;
+}
+
+/* Yuvarlak ok butonu (cam kartların sağ altında) */
+.ok-daire {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--krem);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--krem);
+    text-decoration: none;
+    transition: background-color .4s, color .4s, transform .4s;
+}
+
+.ok-daire:hover {
+    background-color: var(--krem);
+    color: var(--lacivert);
+    transform: translateX(4px);
+}
+
+/* Düzenleme formunda mevcut fotoğrafın küçük önizlemesi */
+.mevcut-foto {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: .75rem;
+}
+
+.mevcut-foto img {
+    width: 64px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 999px 999px 8px 8px;
+}
+
+.metin-link.tehlike {
+    color: var(--kiremit);
+}
+
 /* ===== DURUM ROZETLERİ ===== */
 .rozet {
     display: inline-flex;
@@ -1269,6 +1358,143 @@ a:focus-visible, button:focus-visible {
 
 .giris-sahne .alt-link a {
     border-bottom: 1px solid currentColor;
+}
+
+/* ===== 404 SAYFASI (sisli yolda kaybolmuş köpek) ===== */
+.kayip-panel {
+    position: relative;
+    height: 78vh;
+    min-height: 480px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0b1220;
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Fotoğraf çok açık (beyaz sis): gri tonlama + düşük parlaklık ile karartıp soldururuz.
+   Fotoğraf dikey olduğu için sadece sağ %60'a konur (köpek küçük, sisin içinde kalır);
+   sol kenarı mask-image ile karanlığa doğru erir. object-position: köpek fotoğrafın alt-ortasında. */
+.kayip-foto {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 60%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 75%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 40%);
+    filter: grayscale(.6) brightness(.42) contrast(1.1) blur(1px);
+    animation: sisten-cik 1.8s ease-out both;
+}
+
+/* Üst katman 1: soldan koyu degrade (yazı okunsun) + kenarlarda karanlık (vinyet) */
+.kayip-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(11, 18, 32, .92) 0%, rgba(11, 18, 32, .55) 40%, transparent 70%),
+        radial-gradient(ellipse at 60% 55%, transparent 35%, rgba(5, 9, 18, .85) 100%);
+    z-index: 1;
+}
+
+/* Üst katman 2: ince çapraz çizgi dokusu (eski ekran / sis hissi) */
+.kayip-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 4px);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.kayip-icerik {
+    position: relative;
+    z-index: 2;
+    padding: 0 4rem;
+    max-width: 640px;
+}
+
+.kayip-baslik {
+    font-family: var(--font-baslik);
+    font-weight: 700;
+    font-size: clamp(3.2rem, 8vw, 7rem);
+    line-height: .9;
+    letter-spacing: -.02em;
+    color: var(--krem);
+    margin: 1rem 0 1.5rem;
+}
+
+.kayip-alt {
+    color: var(--soluk);
+    letter-spacing: .45em;
+    margin-bottom: 2.25rem;
+}
+
+/* Alt çizgili metin link; çizgi kiremit, hover'da ok sağa kayar */
+.kayip-link {
+    display: inline-block;
+    color: var(--krem);
+    text-decoration: none;
+    font-weight: 500;
+    padding-bottom: .6rem;
+    border-bottom: 2px solid var(--kiremit);
+}
+
+.kayip-link .ok {
+    display: inline-block;
+    color: var(--kiremit);
+    margin-left: .75rem;
+    transition: transform .4s;
+}
+
+.kayip-link:hover {
+    color: var(--krem);
+}
+
+.kayip-link:hover .ok {
+    transform: translateX(4px);
+}
+
+.kayip-koordinat {
+    position: absolute;
+    right: 1.75rem;
+    bottom: 1.25rem;
+    z-index: 2;
+}
+
+/* Sayfa açılırken fotoğraf sisin içinden yavaşça belirir (bir kez çalışır, döngü yok) */
+@keyframes sisten-cik {
+    from { opacity: 0; filter: grayscale(.6) brightness(.42) blur(12px); transform: scale(1.06); }
+    to   { opacity: 1; filter: grayscale(.6) brightness(.42) contrast(1.1) blur(1px); transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kayip-foto { animation: none; }
+}
+
+@media (max-width: 991.98px) {
+    .kayip-panel {
+        height: 70vh;
+        align-items: flex-end;   /* mobilde yazı alta, köpek üstte görünsün */
+    }
+
+    .kayip-foto {
+        width: 100%;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .kayip-panel::before {
+        background: linear-gradient(0deg, rgba(11, 18, 32, .95) 0%, rgba(11, 18, 32, .5) 45%, rgba(5, 9, 18, .6) 100%);
+    }
+
+    .kayip-icerik {
+        padding: 0 1.5rem 2.5rem;
+    }
 }
 
 /* ===== FOOTER ===== */
