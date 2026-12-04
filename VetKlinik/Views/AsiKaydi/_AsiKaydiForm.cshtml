@@ -1,0 +1,34 @@
+@* Create ve Edit sayfalarının ortak alanları: aşı adı ve iki tarih.
+   "Sonraki doz, yapılma tarihinden önce olamaz" kuralı AsiKaydi.Validate içinde (sunucuda) kontrol edilir. *@
+@model AsiKaydi
+
+<div class="mb-4">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    @* list: tarayıcı yazarken sık kullanılan aşı adlarını önerir; listede olmayan bir ad da yazılabilir *@
+    <input asp-for="AsiAdi" class="form-control" list="asi-onerileri" placeholder="Kuduz" />
+    <datalist id="asi-onerileri">
+        <option value="Kuduz"></option>
+        <option value="Karma"></option>
+        <option value="Lösemi (FeLV)"></option>
+        <option value="Bronşin"></option>
+        <option value="Lyme"></option>
+        <option value="İç parazit"></option>
+        <option value="Dış parazit"></option>
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-4">
+        <label asp-for="YapilmaTarihi" class="form-label"></label>
+        @* max: takvimde bugünden sonrası seçilemesin (asıl kontrol sunucuda) *@
+        <input asp-for="YapilmaTarihi" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="YapilmaTarihi" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-4">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" class="form-control" />
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span>
+        <div class="form-not mt-1">Tek dozluk aşılarda boş bırakın.</div>
+    </div>
+</div>

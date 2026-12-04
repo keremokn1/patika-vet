@@ -14,11 +14,13 @@ namespace VetKlinik.Controllers
     public class EvcilHayvanController : Controller
     {
         private readonly EvcilHayvanService _hayvanServisi;
+        private readonly AsiService _asiServisi;
         private readonly UserManager<Kullanici> _kullaniciYoneticisi;
 
-        public EvcilHayvanController(EvcilHayvanService hayvanServisi, UserManager<Kullanici> kullaniciYoneticisi)
+        public EvcilHayvanController(EvcilHayvanService hayvanServisi, AsiService asiServisi, UserManager<Kullanici> kullaniciYoneticisi)
         {
             _hayvanServisi = hayvanServisi;
+            _asiServisi = asiServisi;
             _kullaniciYoneticisi = kullaniciYoneticisi;
         }
 
@@ -47,6 +49,9 @@ namespace VetKlinik.Controllers
                 hayvan = await _hayvanServisi.HayvanGetirAsync(id, KullaniciId);
 
             if (hayvan == null) return NotFound();
+
+            // Hayvan yukarıda sahiplik kontrolüyle geldi; aşı takvimini artık güvenle getirebiliriz
+            ViewBag.AsiTakvimi = await _asiServisi.TakvimAsync(hayvan);
             return View(hayvan);
         }
 

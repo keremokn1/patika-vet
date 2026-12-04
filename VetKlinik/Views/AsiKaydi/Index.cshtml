@@ -1,0 +1,59 @@
+@* 05 / AŞI KAYITLARI: kullanıcının erişebildiği hayvanların bütün aşıları.
+   Üye → kendi hayvanları, Veteriner → randevusu olan hayvanlar, Admin → hepsi (filtre AsiService içinde). *@
+@model List<AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+}
+
+<div class="ust-satir">
+    <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "05", Etiket = "Aşı Kayıtları", Baslik = "Aşı kayıtları." }' />
+    <a class="btn-lime kucuk" asp-action="Create">Yeni Aşı <span class="ok">→</span></a>
+</div>
+
+@if (User.IsInRole("Veteriner"))
+{
+    <p class="sayfa-aciklama">Sadece size randevu almış hayvanların aşı kayıtlarını görürsünüz.</p>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover tablo-koyu align-middle">
+        <thead>
+            <tr>
+                <th>Hayvan</th>
+                <th>Aşı</th>
+                <th>Yapılma</th>
+                <th>Sonraki Doz</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kayit in Model)
+            {
+                <tr>
+                    <td>@kayit.EvcilHayvan?.Ad</td>
+                    <td>@kayit.AsiAdi</td>
+                    <td>@kayit.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (kayit.SonrakiDozTarihi == null)
+                        {
+                            <span class="soluk">Tek doz</span>
+                        }
+                        else
+                        {
+                            @kayit.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                        }
+                    </td>
+                    <td class="text-end islem-linkleri">
+                        <a asp-action="Edit" asp-route-id="@kayit.Id">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@kayit.Id" class="tehlike">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz aşı kaydı yok.</p>
+}

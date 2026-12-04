@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = Model.Ad;
     var adminMi = User.IsInRole("Admin");
+    var takvim = (List<AsiTakvimSatiri>)ViewBag.AsiTakvimi;
 }
 
 <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "04", Etiket = "Hayvanlarım · Detay", Baslik = Model.Ad + "." }' />
@@ -50,3 +51,19 @@
         </div>
     </div>
 </div>
+
+@* Aşı takvimi. id="asi-takvimi": aşı ekleyip/düzenleyince sayfa doğrudan bu bölüme açılır *@
+<section id="asi-takvimi" class="mt-5">
+    <div class="ust-satir">
+        <div>
+            <div class="etiket soluk">05 <span class="lime">/</span> Aşı Takvimi</div>
+            <span class="kisa-cizgi"></span>
+        </div>
+        <a asp-controller="AsiKaydi" asp-action="Create" asp-route-hayvanId="@Model.Id" class="metin-link">+ Aşı ekle</a>
+    </div>
+    <div class="row">
+        <div class="col-lg-8">
+            <partial name="_AsiTakvimi" model="takvim" />
+        </div>
+    </div>
+</section>

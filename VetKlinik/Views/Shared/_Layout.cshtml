@@ -43,6 +43,10 @@
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
                         }
+                        @if (User.IsInRole("Uye") || User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="AsiKaydi" asp-action="Index">Aşılar</a></li>
+                        }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item dropdown">
@@ -51,6 +55,7 @@
                                     <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Hekimler</a></li>
                                     <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="AsiKaydi" asp-action="Index">Aşı Kayıtları</a></li>
                                     <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Edit">Klinik Bilgileri</a></li>
                                 </ul>
                             </li>

@@ -1293,6 +1293,70 @@ a:focus-visible, button:focus-visible {
     background-color: var(--kiremit);
 }
 
+/* ===== AŞI TAKVİMİ (dikey zaman çizgisi) ===== */
+/* Solda 1px dikey çizgi; her satırın ::before'u çizginin üstüne oturan nokta */
+.zaman-cizgisi {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    border-left: 1px solid var(--cizgi);
+}
+
+.zaman-cizgisi li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--cizgi);
+}
+
+.zaman-cizgisi li::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.75rem - 6px);   /* çizginin tam ortasına: 12px noktanın yarısı kadar sola */
+    top: 1.15rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--lacivert);
+}
+
+.zaman-tarih {
+    font-size: .8rem;
+    letter-spacing: .1em;
+    color: var(--soluk);
+}
+
+.zaman-ad {
+    font-family: var(--font-baslik);
+    font-size: 1.25rem;
+}
+
+.zaman-durum {
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: .64rem;
+    color: var(--soluk);
+}
+
+.zaman-durum a {
+    color: inherit;
+}
+
+/* Geçmiş: krem dolu nokta */
+.zaman-cizgisi .zaman-gecmis::before { background-color: var(--krem); }
+
+/* Yaklaşan: lime halka */
+.zaman-cizgisi .zaman-yaklasan::before { border: 2px solid var(--lime); }
+.zaman-yaklasan .zaman-durum { color: var(--lime); }
+
+/* Gecikmiş: kiremit dolu nokta + kiremit yazı */
+.zaman-cizgisi .zaman-gecikmis::before { background-color: var(--kiremit); }
+.zaman-gecikmis .zaman-durum,
+.zaman-gecikmis .zaman-tarih { color: var(--kiremit); }
+
 /* ===== UYARI MESAJLARI (TempData) ===== */
 .mesaj {
     display: flex;
@@ -1560,6 +1624,12 @@ a:focus-visible, button:focus-visible {
     .ust-menu, .ic-sayfa {
         padding-left: 1.25rem;
         padding-right: 1.25rem;
+    }
+
+    /* Aşı takvimi: tarih ve durum adın altına iner */
+    .zaman-cizgisi li {
+        grid-template-columns: 1fr;
+        gap: .2rem;
     }
 
     /* Çalışma saati formu: gün tam satır, saatler yan yana, buton altta */

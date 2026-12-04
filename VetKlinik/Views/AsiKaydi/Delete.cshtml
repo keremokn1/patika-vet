@@ -1,0 +1,30 @@
+@* Aşı kaydı silme onay sayfası. *@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Sil · " + Model.AsiAdi;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "05", Etiket = "Aşı Kayıtları · Sil", Baslik = "Kaydı sil." }' />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Hayvan</dt>
+                <dd>@Model.EvcilHayvan?.Ad</dd>
+                <dt>Aşı</dt>
+                <dd>@Model.AsiAdi</dd>
+                <dt>Yapılma tarihi</dt>
+                <dd>@Model.YapilmaTarihi.ToString("dd.MM.yyyy")</dd>
+                <dt>Sonraki doz</dt>
+                <dd>@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Yok")</dd>
+            </dl>
+            <p>Bu aşı kaydı silinecek. Bu işlem geri alınamaz.</p>
+            <form asp-action="Delete" method="post" class="form-alt">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn-sil">Evet, sil</button>
+                <a asp-action="Index" class="metin-link">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+@* Yeni aşı kaydı. Hayvan listesinde sadece kullanıcının erişebildiği hayvanlar var (ViewBag.Hayvanlar). *@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+    var hayvanlar = (SelectList)ViewBag.Hayvanlar;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "05", Etiket = "Aşı Kayıtları · Yeni", Baslik = "Yeni aşı." }' />
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="cam-kart">
+            @if (!hayvanlar.Any())
+            {
+                <p class="soluk">Aşı ekleyebileceğiniz bir hayvan yok.</p>
+                <a asp-action="Index" class="metin-link">Geri dön</a>
+            }
+            else
+            {
+                <form asp-action="Create" method="post" class="form-koyu">
+                    <div asp-validation-summary="ModelOnly"></div>
+                    <div class="mb-4">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" class="form-select" asp-items="hayvanlar">
+                            <option value="">Seçin…</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                    </div>
+                    <partial name="_AsiKaydiForm" model="Model" />
+                    <div class="form-alt">
+                        <button type="submit" class="btn-lime">Kaydet <span class="ok">→</span></button>
+                        <a asp-action="Index" class="metin-link">Vazgeç</a>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

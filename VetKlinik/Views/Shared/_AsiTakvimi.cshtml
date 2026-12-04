@@ -1,0 +1,27 @@
+@* Hayvan detay sayfasındaki aşı takvimi: dikey zaman çizgisi, en ileri tarih en üstte.
+   Nokta renkleri: geçmiş → krem dolu, yaklaşan → lime halka, gecikmiş → kiremit. Satırları AsiService.TakvimAsync üretir. *@
+@model List<AsiTakvimSatiri>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <ul class="zaman-cizgisi">
+        @foreach (var satir in Model)
+        {
+            // CSS sınıfı durumdan gelir: zaman-gecmis, zaman-yaklasan, zaman-gecikmis
+            <li class="zaman-@satir.Durum.ToString().ToLower()">
+                <span class="zaman-tarih">@satir.Tarih.ToString("dd.MM.yyyy")</span>
+                <span class="zaman-ad">@satir.AsiAdi</span>
+                <span class="zaman-durum">
+                    @if (satir.Durum == AsiDurumu.Gecmis) { <text>Yapıldı</text> }
+                    else if (satir.Durum == AsiDurumu.Yaklasan) { <text>Sonraki doz</text> }
+                    else { <text>Gecikti</text> }
+                    · <a asp-controller="AsiKaydi" asp-action="Edit" asp-route-id="@satir.KayitId">Düzenle</a>
+                </span>
+            </li>
+        }
+    </ul>
+}
