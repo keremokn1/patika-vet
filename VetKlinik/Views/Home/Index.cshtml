@@ -4,11 +4,10 @@
 @{
     ViewData["Title"] = "Ana Sayfa";
     ViewData["GovdeSinifi"] = "ana-sayfa";   // menü hero'nun üstüne binsin
-    // Randevu sayfası Adım 9'da gelecek; o zamana kadar girişsiz kullanıcı Giriş'e, girişli kullanıcı hizmetlere gider.
-    // Not: Bu linki _Layout'tan ViewData ile alamayız, çünkü Razor önce bu view'ı, SONRA layout'u çalıştırır.
-    var randevuLinki = User.Identity?.IsAuthenticated == true
-        ? Url.Action("Index", "Home", null, null, null, "hizmetler")
-        : Url.Action("Giris", "Hesap");
+    // Girişsiz kullanıcı da randevu sayfasına gider; [Authorize] onu girişe yönlendirir, sonra geri getirir.
+    var randevuLinki = Url.Action("Al", "Randevu");
+    // Admin ve hekim randevu almaz (sayfa sadece Üye'ye açık); onlara Randevu Al butonları gösterilmez
+    var personel = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 }
 
 @* ===== 1. HERO ===== *@
@@ -24,7 +23,10 @@
         <div class="hero-alt-satir">
             <span class="etiket etiket-cizgili">Mahallenizin veterineri</span>
         </div>
-        <a href="@randevuLinki" class="btn-lime">Randevu Al <span class="ok">→</span></a>
+        @if (!personel)
+        {
+            <a href="@randevuLinki" class="btn-lime">Randevu Al <span class="ok">→</span></a>
+        }
     </div>
 
     <div class="hero-sol-alt etiket d-none d-lg-block">Aynı dostlar<br />Daha aydınlık<br />günler<span class="kisa-cizgi"></span></div>
@@ -127,7 +129,7 @@
                     <span class="etiket soluk">@((i + 1).ToString("00"))</span>
                     <span class="ad">@hizmet.Ad <span class="aciklama">@hizmet.Aciklama</span></span>
                     <span class="etiket soluk">@hizmet.SureDakika dk</span>
-                    <span class="ucret">@hizmet.Ucret.ToString("N0") ₺</span>
+                    <span class="ucret">@hizmet.Ucret.ToString("N2") ₺</span>
                 </div>
             }
         </div>
@@ -258,7 +260,10 @@
 
     <div class="bolum-ic">
         <h2 class="serif-baslik cta-baslik">Hadi onu yeniden<br /><span class="lime">iyi hissettirelim.</span></h2>
-        <a href="@randevuLinki" class="btn-lime mt-5">Randevu Al <span class="ok">→</span></a>
+        @if (!personel)
+        {
+            <a href="@randevuLinki" class="btn-lime mt-5">Randevu Al <span class="ok">→</span></a>
+        }
     </div>
 </section>
 

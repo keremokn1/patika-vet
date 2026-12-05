@@ -45,6 +45,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 // İş kuralı servisleri. Scoped: her istek için bir tane oluşur, DbContext ile aynı ömürde yaşar.
 builder.Services.AddScoped<EvcilHayvanService>();
 builder.Services.AddScoped<AsiService>();
+builder.Services.AddScoped<RandevuService>();
 
 var app = builder.Build();
 

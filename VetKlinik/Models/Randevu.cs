@@ -1,6 +1,7 @@
 // Hangi hayvanın, hangi hekime, hangi hizmet için, ne zaman geleceğini tutar.
 // Bitis ve Ucret randevu alınırken hizmetten hesaplanıp kopyalanır (bkz. yorumlar).
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetKlinik.Models
 {
@@ -37,5 +38,17 @@ namespace VetKlinik.Models
         [StringLength(1000)]
         [Display(Name = "Muayene Notu")]
         public string? MuayeneNotu { get; set; }
+
+        // Ekranda gösterilecek Türkçe durum adı (enum adlarında Türkçe harf kullanamıyoruz).
+        // [NotMapped]: veritabanında sütunu yok, her seferinde hesaplanır.
+        [NotMapped]
+        public string DurumMetni => Durum switch
+        {
+            RandevuDurumu.Bekliyor => "Bekliyor",
+            RandevuDurumu.Onaylandi => "Onaylandı",
+            RandevuDurumu.Reddedildi => "Reddedildi",
+            RandevuDurumu.Tamamlandi => "Tamamlandı",
+            _ => "İptal edildi"
+        };
     }
 }

@@ -1,0 +1,59 @@
+@* 03 / RANDEVULARIM: üyenin bütün hayvanları için aldığı randevular.
+   Sadece "Bekliyor" durumundaki ve saati gelmemiş randevu iptal edilebilir (kural RandevuService.IptalEtAsync içinde). *@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="ust-satir">
+    <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "03", Etiket = "Randevularım", Baslik = "Randevularım." }' />
+    <a class="btn-lime kucuk" asp-action="Al">Randevu Al <span class="ok">→</span></a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover tablo-koyu align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Hayvan</th>
+                <th>Hizmet</th>
+                <th>Hekim</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th class="text-end">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var randevu in Model)
+            {
+                <tr>
+                    <td>
+                        @randevu.Baslangic.ToString("dd.MM.yyyy")
+                        <span class="soluk">@randevu.Baslangic.ToString("HH:mm") – @randevu.Bitis.ToString("HH:mm")</span>
+                    </td>
+                    <td>@randevu.EvcilHayvan?.Ad</td>
+                    <td>@randevu.Hizmet?.Ad</td>
+                    <td>@randevu.Veteriner?.AdSoyad</td>
+                    <td>@randevu.Ucret.ToString("N2") ₺</td>
+                    @* CSS sınıfı enum adından üretilir: IptalEdildi → rozet-iptaledildi *@
+                    <td><span class="rozet rozet-@randevu.Durum.ToString().ToLower()">@randevu.DurumMetni</span></td>
+                    <td class="text-end islem-linkleri">
+                        @* Buton sadece iptal edilebilecek randevuda çıkar; asıl kural RandevuService.IptalEtAsync içinde *@
+                        @if (randevu.Durum == RandevuDurumu.Bekliyor && randevu.Baslangic > DateTime.Now)
+                        {
+                            @* İptal veriyi değiştirdiği için link değil POST formu (+ AntiForgeryToken) *@
+                            <form asp-action="Iptal" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn-metin tehlike">İptal Et</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz randevunuz yok. <a asp-action="Al" class="metin-link">Randevu al →</a></p>
+}

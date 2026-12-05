@@ -193,6 +193,7 @@ a:focus-visible, button:focus-visible {
     letter-spacing: .2em;
     font-size: .72rem;
     font-weight: 600;
+    white-space: nowrap;   /* dar menüde "Randevu Al" iki satıra kırılmasın */
     transition: background-color .3s;
 }
 
@@ -954,14 +955,14 @@ a:focus-visible, button:focus-visible {
     opacity: .7;
 }
 
-.krem-kart .form-koyu .form-control {
+.krem-kart .form-koyu .form-control, .krem-kart .form-koyu .form-select {
     background-color: transparent;
     color: var(--murekkep);
     border-bottom-color: var(--cizgi-koyu);
     padding-left: 0;
 }
 
-.krem-kart .form-koyu .form-control:focus {
+.krem-kart .form-koyu .form-control:focus, .krem-kart .form-koyu .form-select:focus {
     background-color: transparent;
     color: var(--murekkep);
     border-bottom-color: var(--murekkep);
@@ -1009,7 +1010,7 @@ a:focus-visible, button:focus-visible {
 }
 
 /* Tablodaki işlem linkleri: renkli buton yığını yerine aralarında nokta olan düz metin */
-.islem-linkleri a {
+.islem-linkleri a, .islem-linkleri button {
     text-transform: uppercase;
     letter-spacing: .15em;
     font-size: .68rem;
@@ -1023,7 +1024,7 @@ a:focus-visible, button:focus-visible {
     color: var(--soluk);
 }
 
-.islem-linkleri a.tehlike:hover {
+.islem-linkleri a.tehlike:hover, .islem-linkleri button.tehlike:hover {
     color: var(--kiremit);
 }
 
@@ -1356,6 +1357,96 @@ a:focus-visible, button:focus-visible {
 .zaman-cizgisi .zaman-gecikmis::before { background-color: var(--kiremit); }
 .zaman-gecikmis .zaman-durum,
 .zaman-gecikmis .zaman-tarih { color: var(--kiremit); }
+
+/* ===== RANDEVU AL (06) ===== */
+/* "01 / HAYVAN" gibi adım başlıkları; krem kartta lime okunmadığı için numara kiremit */
+.adim-baslik {
+    text-transform: uppercase;
+    letter-spacing: .25em;
+    font-size: .72rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.adim-baslik span {
+    color: var(--kiremit);
+    margin-right: .35rem;
+}
+
+.adim-ayrac {
+    border-color: var(--cizgi-koyu);
+    opacity: 1;
+    margin: 2rem 0;
+}
+
+.randevu-formu .form-select {
+    padding-left: 0;
+}
+
+.hekim-saatleri {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--cizgi-koyu);
+}
+
+.hekim-adi {
+    font-family: var(--font-baslik);
+    font-size: 1.3rem;
+    margin-bottom: .75rem;
+}
+
+.saat-kutulari {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* Gerçek radio düğmesi görünmez ama klavyeyle seçilebilir kalır */
+.saat-secim {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Saat kutucuğu: ince çerçeveli küçük kutu; seçilince lime dolar */
+.saat-kutu {
+    min-width: 4.5rem;
+    padding: .5rem .75rem;
+    text-align: center;
+    border: 1px solid var(--cizgi-koyu);
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .2s, background-color .2s;
+}
+
+.saat-kutu:hover {
+    border-color: var(--murekkep);
+}
+
+.saat-secim:checked + .saat-kutu {
+    background-color: var(--lime);
+    border-color: var(--murekkep);
+}
+
+.saat-secim:focus-visible + .saat-kutu {
+    outline: 2px solid var(--murekkep);
+    outline-offset: 2px;
+}
+
+/* Sağdaki "Nasıl işler?" kartı */
+.nasil-listesi {
+    padding-left: 1.1rem;
+    margin: 0;
+    color: var(--soluk);
+}
+
+.nasil-listesi li {
+    padding: .4rem 0;
+}
+
+.nasil-listesi a {
+    color: var(--krem);
+}
 
 /* ===== UYARI MESAJLARI (TempData) ===== */
 .mesaj {

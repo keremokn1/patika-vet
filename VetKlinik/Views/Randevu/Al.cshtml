@@ -1,0 +1,116 @@
+@* 06 / RANDEVU AL: üç adımlı tek sayfa. 01 hayvan → 02 hizmet & tarih → 03 hekim & saat.
+   Şimdilik iki düz form: üstteki GET formu boş saatleri getirir, alttaki POST formu randevuyu oluşturur.
+   (Adım 11'de saatler jQuery ile API'den gelecek.) *@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "06", Etiket = "Randevu Al", Baslik = "Randevu al." }' />
+
+<div class="row g-5">
+    <div class="col-lg-8">
+        <div class="krem-kart randevu-formu">
+            @if (!Model.Hayvanlar.Any())
+            {
+                <p>Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.</p>
+                <a asp-controller="EvcilHayvan" asp-action="Create" class="btn-lime kucuk">Hayvan Ekle <span class="ok">→</span></a>
+            }
+            else
+            {
+                @* Adım 1 ve 2: GET formu. Gönderilince aynı sayfa, seçilen değerler adres çubuğunda olacak şekilde yeniden açılır. *@
+                <form asp-action="Al" method="get" class="form-koyu">
+                    <div class="adim-baslik"><span>01 /</span> Hayvan</div>
+                    <div class="mb-4">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" class="form-select"
+                                asp-items="@(new SelectList(Model.Hayvanlar, "Id", "Ad"))" required>
+                            <option value="">Seçin…</option>
+                        </select>
+                    </div>
+
+                    <div class="adim-baslik"><span>02 /</span> Hizmet &amp; Tarih</div>
+                    <div class="row">
+                        <div class="col-sm-7 mb-4">
+                            <label asp-for="HizmetId" class="form-label"></label>
+                            <select asp-for="HizmetId" class="form-select" required>
+                                <option value="">Seçin…</option>
+                                @foreach (var hizmet in Model.Hizmetler)
+                                {
+                                    @* asp-for sayesinde seçili hizmet otomatik "selected" olur *@
+                                    <option value="@hizmet.Id">
+                                        @hizmet.Ad · @hizmet.SureDakika dk · @hizmet.Ucret.ToString("N2") ₺
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-5 mb-4">
+                            <label asp-for="Tarih" class="form-label"></label>
+                            @* min: takvimde geçmiş günler seçilemesin (asıl kontrol serviste) *@
+                            <input asp-for="Tarih" class="form-control" min="@bugun" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="metin-link btn-metin">Uygun saatleri göster →</button>
+                </form>
+
+                @if (Model.SaatlerArandi)
+                {
+                    <hr class="adim-ayrac" />
+                    <div class="adim-baslik"><span>03 /</span> Hekim &amp; Saat</div>
+
+                    @if (!Model.UygunSaatler.Any())
+                    {
+                        <p class="form-not">@Model.Tarih?.ToString("dd.MM.yyyy") için boş saat bulunamadı. Başka bir gün deneyin.</p>
+                    }
+                    else
+                    {
+                        @* Adım 3: POST formu. Üstteki seçimler gizli alanlarla taşınır. *@
+                        <form asp-action="Al" method="post" class="form-koyu">
+                            @* "All": gizli alanların hataları da (ör. hayvan seçilmedi) burada görünsün *@
+                            <div asp-validation-summary="All"></div>
+                            <input type="hidden" asp-for="EvcilHayvanId" />
+                            <input type="hidden" asp-for="HizmetId" />
+                            @* Tarihi kültürden bağımsız (yyyy-MM-dd) yazıyoruz ki sunucu her ayarda doğru okusun *@
+                            <input type="hidden" name="Tarih" value="@Model.Tarih?.ToString("yyyy-MM-dd")" />
+
+                            @* Saatleri hekime göre grupluyoruz: her hekim bir satır, altında saat kutucukları *@
+                            @foreach (var grup in Model.UygunSaatler.GroupBy(s => s.VeterinerAdSoyad))
+                            {
+                                <div class="hekim-saatleri">
+                                    <div class="hekim-adi">@grup.Key</div>
+                                    <div class="saat-kutulari">
+                                        @foreach (var saat in grup)
+                                        {
+                                            var kutuId = "saat-" + saat.VeterinerId + "-" + saat.Baslangic.ToString("HHmm");
+                                            @* Gerçek radio gizli; görünen kutu label. Seçilince CSS ile dolar (JS gerekmez). *@
+                                            <input type="radio" name="Secim" id="@kutuId" value="@saat.SecimDegeri"
+                                                   class="saat-secim" checked="@(saat.SecimDegeri == Model.Secim)" />
+                                            <label for="@kutuId" class="saat-kutu">@saat.Baslangic.ToString("HH:mm")</label>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            <div class="form-alt">
+                                <button type="submit" class="btn-lime">Randevuyu Oluştur <span class="ok">→</span></button>
+                                <a asp-action="Index" class="metin-link">Vazgeç</a>
+                            </div>
+                        </form>
+                    }
+                }
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="cam-kart">
+            <div class="etiket soluk mb-3">Nasıl işler?</div>
+            <ol class="nasil-listesi">
+                <li>Hayvanınızı, hizmeti ve günü seçin.</li>
+                <li>O gün o hizmeti veren hekimlerin boş saatleri listelenir.</li>
+                <li>Randevunuz <span class="rozet rozet-bekliyor">Bekliyor</span> olarak oluşur; hekim onaylayınca durum değişir.</li>
+                <li>Onaylanmadan önce <a asp-action="Index">Randevularım</a> sayfasından iptal edebilirsiniz.</li>
+            </ol>
+        </div>
+    </div>
+</div>

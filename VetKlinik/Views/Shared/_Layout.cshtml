@@ -4,9 +4,11 @@
 @* Menüde ad soyadı gösterebilmek için kullanıcıyı veritabanından okuyan Identity servisi *@
 @inject UserManager<Kullanici> KullaniciYoneticisi
 @{
-    // "Randevu Al" sayfası Adım 9'da yapılacak; o zamana kadar girişsiz kullanıcı Giriş'e, girişli kullanıcı hizmetlere gider
     var girisYapti = User.Identity?.IsAuthenticated == true;
-    var randevuLinki = girisYapti ? Url.Action("Index", "Home", null, null, null, "hizmetler") : Url.Action("Giris", "Hesap");
+    // Randevuyu sadece üyeler alır. Girişsiz kullanıcı da bu linke gider: [Authorize] onu girişe yönlendirir,
+    // girişten sonra returnUrl sayesinde randevu sayfasına geri döner.
+    var randevuLinki = Url.Action("Al", "Randevu");
+    var personel = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 
     // User.Identity.Name e-postayı verir (kullanıcı adı olarak e-postayı kullanıyoruz); ad soyad için kullanıcı kaydını okuyoruz
     var aktifKullanici = girisYapti ? await KullaniciYoneticisi.GetUserAsync(User) : null;
@@ -41,6 +43,7 @@
                         @* Rol sayfaları (Randevularım, Yönetim Paneli...) yapıldıkça buraya eklenecek *@
                         @if (User.IsInRole("Uye"))
                         {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
                         }
                         @if (User.IsInRole("Uye") || User.IsInRole("Veteriner"))
@@ -78,9 +81,13 @@
                             <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
                         }
 
-                        <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                            <a class="btn-lime kucuk" href="@randevuLinki">Randevu Al</a>
-                        </li>
+                        @* Admin ve hekim randevu almaz; onlara bu buton gösterilmez *@
+                        @if (!personel)
+                        {
+                            <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                                <a class="btn-lime kucuk" href="@randevuLinki">Randevu Al</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
