@@ -10,7 +10,9 @@ namespace VetKlinik.Data
     public static class SeedData
     {
         // Ödevde istenen admin bilgileri
-        private const string AdminEmail = "b251210354@gmail.com";
+        private const string AdminEmail = "b251210354@sakarya.edu.tr";
+        // Admin önceden bu adresle oluşturulmuştu; eski veritabanlarında hesap bu adresle duruyor
+        private const string EskiAdminEmail = "b251210354@gmail.com";
         private const string VarsayilanSifre = "sau";
 
         public static async Task VerileriOlusturAsync(IServiceProvider servisler)
@@ -23,6 +25,7 @@ namespace VetKlinik.Data
             await db.Database.MigrateAsync();
 
             await RolleriOlusturAsync(rolYoneticisi);
+            await AdminAdresiniGuncelleAsync(kullaniciYoneticisi);   // HesapOlusturAsync'ten ÖNCE: yoksa ikinci bir admin açılırdı
             await HesapOlusturAsync(kullaniciYoneticisi, AdminEmail, "Site Yöneticisi", "Admin");
             await KlinigiOlusturAsync(db);
             await HizmetleriOlusturAsync(db);
@@ -39,6 +42,22 @@ namespace VetKlinik.Data
                     await rolYoneticisi.CreateAsync(new IdentityRole(rol));
                 }
             }
+        }
+
+        // Veritabanında eski adresli admin varsa e-postasını ve kullanıcı adını yeni adrese çevirir.
+        // Yeni hesap açmak yerine güncelliyoruz: şifre ("sau"), rol ve hesabın Id'si aynen kalır.
+        private static async Task AdminAdresiniGuncelleAsync(UserManager<Kullanici> kullaniciYoneticisi)
+        {
+            if (await kullaniciYoneticisi.FindByEmailAsync(AdminEmail) != null) return;   // zaten güncel
+
+            var eskiAdmin = await kullaniciYoneticisi.FindByEmailAsync(EskiAdminEmail);
+            if (eskiAdmin == null) return;   // yeni veritabanı: admin birazdan yeni adresle oluşturulacak
+
+            // Set...Async metotları büyük harfli arama sütunlarını (NormalizedEmail, NormalizedUserName) da günceller
+            await kullaniciYoneticisi.SetEmailAsync(eskiAdmin, AdminEmail);
+            await kullaniciYoneticisi.SetUserNameAsync(eskiAdmin, AdminEmail);
+            eskiAdmin.EmailConfirmed = true;   // SetEmailAsync onayı sıfırlar; seed hesabı onaylı kalsın
+            await kullaniciYoneticisi.UpdateAsync(eskiAdmin);
         }
 
         // Hesap yoksa oluşturur ve role ekler; varsa mevcut hesabı döndürür.
