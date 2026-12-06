@@ -1,6 +1,8 @@
 // Klinikte verilen hizmetler (muayene, aşı, kısırlaştırma...).
 // Süre, randevunun bitiş saatini; ücret, randevunun fiyatını belirler.
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Data;
 
 namespace VetKlinik.Models
 {
@@ -21,6 +23,7 @@ namespace VetKlinik.Models
         [Required(ErrorMessage = "Ücret zorunludur.")]
         [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 TL arasında olmalıdır.")]
         [Display(Name = "Ücret (TL)")]
+        [ModelBinder(typeof(VirgulluSayiBinder))]   // "750.50" → 75050 olmasın (bkz. VirgulluSayiBinder)
         public decimal Ucret { get; set; }
 
         [StringLength(500)]

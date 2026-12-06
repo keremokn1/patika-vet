@@ -1,6 +1,8 @@
 // Evcil hayvan ekleme/düzenleme formu. Entity yerine bunu kullanıyoruz:
 // SahipId formdan gelmesin (kullanıcı başkası adına hayvan ekleyemesin) ve fotoğraf dosyası (IFormFile) taşınabilsin.
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Data;
 
 namespace VetKlinik.ViewModels
 {
@@ -33,6 +35,7 @@ namespace VetKlinik.ViewModels
         [Required(ErrorMessage = "Kilo zorunludur.")]
         [Range(0.05, 150, ErrorMessage = "Kilo 0,05 ile 150 kg arasında olmalıdır.")]
         [Display(Name = "Kilo (kg)")]
+        [ModelBinder(typeof(VirgulluSayiBinder))]   // "4.5" → 45 kg olmasın (bkz. VirgulluSayiBinder)
         public decimal? Kilo { get; set; }
 
         [Display(Name = "Fotoğraf")]

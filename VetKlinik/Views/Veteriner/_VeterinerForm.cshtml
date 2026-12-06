@@ -42,7 +42,8 @@
     {
         <div class="col-sm-6 mb-4">
             <label asp-for="Sifre" class="form-label"></label>
-            <input asp-for="Sifre" class="form-control" />
+            @* Şifre sadece eklemede zorunlu ([Required] yazamadık); tarayıcı da uyarsın diye mesajı elle veriyoruz *@
+            <input asp-for="Sifre" class="form-control" data-val-required="Giriş şifresi zorunludur." />
             <span asp-validation-for="Sifre" class="text-danger"></span>
         </div>
     }

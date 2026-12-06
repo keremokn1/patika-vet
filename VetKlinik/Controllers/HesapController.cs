@@ -37,9 +37,11 @@ namespace VetKlinik.Controllers
 
             if (!sonuc.Succeeded)
             {
-                foreach (var hata in sonuc.Errors)
+                // E-posta aynı zamanda kullanıcı adı olduğu için Identity "e-posta kayıtlı" ve "kullanıcı adı kayıtlı"
+                // hatalarını birlikte verir; ikisi de aynı Türkçe cümle. Distinct ile aynı mesajı bir kez gösteriyoruz.
+                foreach (var mesaj in sonuc.Errors.Select(h => h.Description).Distinct())
                 {
-                    ModelState.AddModelError(string.Empty, hata.Description);
+                    ModelState.AddModelError(string.Empty, mesaj);
                 }
                 return View(model);
             }

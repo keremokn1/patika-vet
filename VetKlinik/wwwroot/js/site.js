@@ -15,4 +15,15 @@ $(function () {
         var sayi = parseFloat(deger.replace(",", "."));
         return this.optional(eleman) || (sayi >= sinirlar[0] && sayi <= sinirlar[1]);
     };
+
+    // Tarih kutularındaki max/min attribute'ları (ör. doğum tarihi bugünden sonra olamaz) için
+    // kütüphanenin İngilizce mesajı ("Please enter a value less than or equal to ...") yerine Türkçe mesaj
+    $.validator.messages.max = function (sinir) { return tarihMetni(sinir) + " veya daha önceki bir tarih girin."; };
+    $.validator.messages.min = function (sinir) { return tarihMetni(sinir) + " veya daha sonraki bir tarih girin."; };
 });
+
+// "2026-12-04" → "04.12.2026" (tarih değilse olduğu gibi döner)
+function tarihMetni(deger) {
+    var parcalar = String(deger).split("-");
+    return parcalar.length === 3 ? parcalar[2] + "." + parcalar[1] + "." + parcalar[0] : deger;
+}

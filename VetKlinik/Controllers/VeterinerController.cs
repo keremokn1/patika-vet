@@ -211,6 +211,18 @@ namespace VetKlinik.Controllers
                 return RedirectToAction(nameof(Details), new { id = saat.VeterinerId });
             }
 
+            // Aynı gün için üst üste binen iki aralık olmasın; yoksa randevu formunda aynı saat iki kez listelenir.
+            // Randevu çakışmasındaki formülün aynısı: yeniBaslangic < eskiBitis && yeniBitis > eskiBaslangic
+            var oGunkuAraliklar = await _db.MusaitlikSaatleri
+                .Where(m => m.VeterinerId == saat.VeterinerId && m.Gun == saat.Gun)
+                .ToListAsync();
+            var cakisan = oGunkuAraliklar.FirstOrDefault(m => saat.Baslangic < m.Bitis && saat.Bitis > m.Baslangic);
+            if (cakisan != null)
+            {
+                TempData["Hata"] = $"{saat.GunAdi} günü {cakisan.Baslangic:HH\\:mm}-{cakisan.Bitis:HH\\:mm} aralığıyla çakışıyor. Önce o aralığı silin.";
+                return RedirectToAction(nameof(Details), new { id = saat.VeterinerId });
+            }
+
             _db.MusaitlikSaatleri.Add(saat);
             await _db.SaveChangesAsync();
             TempData["Mesaj"] = $"{saat.GunAdi} {saat.Baslangic:HH\\:mm}-{saat.Bitis:HH\\:mm} çalışma saati eklendi.";
