@@ -1,0 +1,42 @@
+@* 03 / RANDEVULAR (Hekim ve Admin): onay bekleyen randevular ve muayene notu bekleyenler.
+   Admin bütün randevuları, hekim sadece kendisininkileri görür (filtre RandevuService içinde). *@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevu Onayları";
+    var notBekleyenler = (List<Randevu>)ViewBag.NotBekleyenler;
+}
+
+<div class="ust-satir">
+    <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "03", Etiket = "Randevular · Onay", Baslik = "Onay bekleyenler." }' />
+    @if (User.IsInRole("Veteriner"))
+    {
+        <a class="metin-link" asp-action="Bugun">Bugünkü randevularım →</a>
+    }
+</div>
+
+<p class="sayfa-aciklama">
+    @(User.IsInRole("Admin") ? "Kliniğin bütün" : "Size alınmış")
+    yeni randevular burada. Onaylanan randevu, saati gelince muayene notuyla tamamlanır; reddedilen randevunun saati tekrar boşalır.
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Onay bekleyen randevu yok.</p>
+}
+else
+{
+    <partial name="_RandevuTablosu" model="Model" />
+}
+
+<section class="mt-5">
+    <div class="etiket soluk">Muayene notu bekleyenler</div>
+    <span class="kisa-cizgi"></span>
+    @if (notBekleyenler.Count == 0)
+    {
+        <p class="soluk">Notu girilmemiş geçmiş randevu yok.</p>
+    }
+    else
+    {
+        <partial name="_RandevuTablosu" model="notBekleyenler" />
+    }
+</section>

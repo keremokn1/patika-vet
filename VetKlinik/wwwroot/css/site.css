@@ -1018,10 +1018,15 @@ a:focus-visible, button:focus-visible {
     text-decoration: none;
 }
 
-.islem-linkleri a + a::before {
+.islem-linkleri a + a::before, .islem-linkleri form + form::before {
     content: "·";
     margin: 0 .6rem;
     color: var(--soluk);
+}
+
+/* Onayla: üstüne gelince lime (olumlu işlem), Reddet: kiremit (olumsuz işlem) */
+.islem-linkleri button.onay:hover {
+    color: var(--lime);
 }
 
 .islem-linkleri a.tehlike:hover, .islem-linkleri button.tehlike:hover {

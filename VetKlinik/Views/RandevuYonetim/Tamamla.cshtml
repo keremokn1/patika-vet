@@ -1,0 +1,51 @@
+@* Muayene notu formu: randevu "Tamamlandı" olur, not kaydedilir. Not, hayvan sahibinin Randevularım sayfasında görünür. *@
+@model MuayeneNotuViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var randevu = Model.Randevu!;
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "03", Etiket = "Randevular · Muayene", Baslik = "Muayene notu." }' />
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="cam-kart">
+            <dl class="bilgi-listesi">
+                <dt>Hayvan</dt>
+                <dd>@randevu.EvcilHayvan?.Ad <span class="soluk">@randevu.EvcilHayvan?.Tur</span></dd>
+                <dt>Sahibi</dt>
+                <dd>@randevu.EvcilHayvan?.Sahip?.AdSoyad</dd>
+                <dt>Hizmet</dt>
+                <dd>@randevu.Hizmet?.Ad</dd>
+                <dt>Saat</dt>
+                <dd>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</dd>
+                <dt>Durum</dt>
+                <dd><partial name="_DurumRozeti" model="randevu" /></dd>
+            </dl>
+            @* Hekim, bu hayvanın aşı kayıtlarını görebilir (Adım 8'deki erişim kuralı) *@
+            <a asp-controller="AsiKaydi" asp-action="Create" asp-route-hayvanId="@randevu.EvcilHayvanId" class="metin-link">+ Aşı kaydı ekle</a>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="cam-kart">
+            <form asp-action="Tamamla" asp-route-id="@Model.RandevuId" method="post" class="form-koyu">
+                <input type="hidden" asp-for="RandevuId" />
+                <div class="mb-4">
+                    <label asp-for="MuayeneNotu" class="form-label"></label>
+                    <textarea asp-for="MuayeneNotu" class="form-control" rows="6"
+                              placeholder="Bulgular, uygulanan tedavi, öneriler…"></textarea>
+                    <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+                </div>
+                <div class="form-alt">
+                    <button type="submit" class="btn-lime">Tamamla <span class="ok">→</span></button>
+                    <a asp-action="Index" class="metin-link">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

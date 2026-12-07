@@ -1,0 +1,25 @@
+@* Bir randevu satırının işlem butonları: Bekliyor → Onayla (saati gelmediyse) · Reddet, onaylanmış ve saati gelmiş → Not gir.
+   Durumu değiştiren işlemler POST formu + AntiForgeryToken ile yapılır (link ile değil).
+   ViewData["Donus"] = "Bugun" verilirse işlemden sonra Bugün sayfasına dönülür. *@
+@using VetKlinik.Services
+@model Randevu
+
+@if (Model.Durum == RandevuDurumu.Bekliyor)
+{
+    @* Saati geçmiş randevu onaylanamaz (servis de kontrol eder); sadece Reddet kalır *@
+    @if (RandevuService.OnaylanabilirMi(Model))
+    {
+        <form asp-controller="RandevuYonetim" asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="hidden" name="donus" value="@ViewData["Donus"]" />
+            <button type="submit" class="btn-metin onay">Onayla</button>
+        </form>
+    }
+    <form asp-controller="RandevuYonetim" asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="d-inline">
+        <input type="hidden" name="donus" value="@ViewData["Donus"]" />
+        <button type="submit" class="btn-metin tehlike">Reddet</button>
+    </form>
+}
+else if (RandevuService.TamamlanabilirMi(Model))
+{
+    <a asp-controller="RandevuYonetim" asp-action="Tamamla" asp-route-id="@Model.Id">Not gir · Tamamla</a>
+}

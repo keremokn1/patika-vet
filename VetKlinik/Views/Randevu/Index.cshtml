@@ -32,11 +32,17 @@
                         <span class="soluk">@randevu.Baslangic.ToString("HH:mm") – @randevu.Bitis.ToString("HH:mm")</span>
                     </td>
                     <td>@randevu.EvcilHayvan?.Ad</td>
-                    <td>@randevu.Hizmet?.Ad</td>
+                    <td>
+                        @randevu.Hizmet?.Ad
+                        @* Hekimin girdiği muayene notu, randevu tamamlanınca sahibine de görünür *@
+                        @if (!string.IsNullOrEmpty(randevu.MuayeneNotu))
+                        {
+                            <div class="form-not">“@randevu.MuayeneNotu”</div>
+                        }
+                    </td>
                     <td>@randevu.Veteriner?.AdSoyad</td>
                     <td>@randevu.Ucret.ToString("N2") ₺</td>
-                    @* CSS sınıfı enum adından üretilir: IptalEdildi → rozet-iptaledildi *@
-                    <td><span class="rozet rozet-@randevu.Durum.ToString().ToLower()">@randevu.DurumMetni</span></td>
+                    <td><partial name="_DurumRozeti" model="randevu" /></td>
                     <td class="text-end islem-linkleri">
                         @* Buton sadece iptal edilebilecek randevuda çıkar; asıl kural RandevuService.IptalEtAsync içinde *@
                         @if (randevu.Durum == RandevuDurumu.Bekliyor && randevu.Baslangic > DateTime.Now)

@@ -1,0 +1,42 @@
+@* Hekim/Admin randevu tablosu. Index (iki tablo) ve Bugün sayfası aynı tabloyu kullanır.
+   Hekim sütunu sadece Admin'e gösterilir; hekim zaten kendi randevularını görüyor. *@
+@model List<Randevu>
+@{
+    var admin = User.IsInRole("Admin");
+}
+
+<div class="table-responsive">
+    <table class="table table-hover tablo-koyu align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Hayvan</th>
+                <th>Hizmet</th>
+                @if (admin) { <th>Hekim</th> }
+                <th>Durum</th>
+                <th class="text-end">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var randevu in Model)
+            {
+                <tr>
+                    <td>
+                        @randevu.Baslangic.ToString("dd.MM.yyyy")
+                        <span class="soluk">@randevu.Baslangic.ToString("HH:mm") – @randevu.Bitis.ToString("HH:mm")</span>
+                    </td>
+                    <td>
+                        @randevu.EvcilHayvan?.Ad
+                        <span class="soluk">@randevu.EvcilHayvan?.Tur · @randevu.EvcilHayvan?.Sahip?.AdSoyad</span>
+                    </td>
+                    <td>@randevu.Hizmet?.Ad</td>
+                    @if (admin) { <td>@randevu.Veteriner?.AdSoyad</td> }
+                    <td><partial name="_DurumRozeti" model="randevu" /></td>
+                    <td class="text-end islem-linkleri">
+                        <partial name="_IslemButonlari" model="randevu" view-data="ViewData" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

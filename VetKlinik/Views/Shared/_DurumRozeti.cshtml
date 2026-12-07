@@ -1,0 +1,7 @@
+@* Randevu durum rozeti. Renkler site.css'teki /* DURUM ROZETLERİ */ bölümünde:
+   Bekliyor lime çerçeve · Onaylandı lime dolu · Tamamlandı krem çerçeve · Reddedildi / İptal kiremit + nokta.
+   CSS sınıfı enum adından üretilir: IptalEdildi → rozet-iptaledildi.
+   ToLowerInvariant kullanılır: Türkçe kültürde ToLower() "I" harfini "ı" yapar (rozet-ıptaledildi) ve CSS kuralı tutmaz. *@
+@model Randevu
+
+<span class="rozet rozet-@Model.Durum.ToString().ToLowerInvariant()">@Model.DurumMetni</span>

@@ -46,6 +46,11 @@
                             <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
                         }
+                        @if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="RandevuYonetim" asp-action="Bugun">Bugün</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="RandevuYonetim" asp-action="Index">Randevular</a></li>
+                        }
                         @if (User.IsInRole("Uye") || User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="AsiKaydi" asp-action="Index">Aşılar</a></li>
@@ -55,6 +60,7 @@
                             <li class="nav-item dropdown">
                                 <button type="button" class="nav-link btn-metin etiket dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
                                 <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="RandevuYonetim" asp-action="Index">Randevu Onayları</a></li>
                                     <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Hekimler</a></li>
                                     <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlar</a></li>

@@ -21,7 +21,10 @@ namespace VetKlinik.Services
 
         // RANDEVU UYGUN MU? Kurallar sırayla kontrol edilir; ilk takılan kuralın Türkçe nedeni döner.
         // Aynı mesaj MVC'de kullanıcıya, MCP'de yapay zekâya gösterilir.
-        public async Task<(bool Uygun, string Mesaj)> UygunMuAsync(int veterinerId, int hizmetId, DateTime baslangic)
+        // evcilHayvanId isteğe bağlı: boş saat listesinde henüz hayvan seçilmemiş olabilir, o zaman 5. kural atlanır.
+        // Randevu oluşturulurken (MVC, API, MCP hepsi RandevuOlusturAsync'i çağırır) hayvan her zaman verilir.
+        public async Task<(bool Uygun, string Mesaj)> UygunMuAsync(int veterinerId, int hizmetId, DateTime baslangic,
+            int? evcilHayvanId = null)
         {
             var hizmet = await _db.Hizmetler.FindAsync(hizmetId);
             if (hizmet == null)
@@ -52,6 +55,14 @@ namespace VetKlinik.Services
             // Kural 4: Geçmiş bir saate randevu alınamaz
             if (baslangic <= DateTime.Now)
                 return (false, "Geçmiş bir saate randevu alınamaz.");
+
+            // Kural 5: Aynı hayvanın o saatte (başka bir hekimde) randevusu var mı? Bir hayvan aynı anda iki yerde olamaz.
+            if (evcilHayvanId != null)
+            {
+                var hayvaninRandevusu = await HayvaninCakisanRandevusuAsync(evcilHayvanId.Value, baslangic, bitis);
+                if (hayvaninRandevusu != null)
+                    return (false, $"{hayvaninRandevusu.EvcilHayvan!.Ad}'in bu saatte başka bir randevusu var.");
+            }
 
             return (true, "Bu saat uygun.");
         }
@@ -87,9 +98,24 @@ namespace VetKlinik.Services
                 .FirstOrDefaultAsync(r => yeniBaslangic < r.Bitis && yeniBitis > r.Baslangic);
         }
 
+        // Kural 5'in ayrıntısı: Kural 3'teki ÇAKIŞMA FORMÜLÜNÜN AYNISI, bu sefer hekime göre değil hayvana göre.
+        //   yeniBaslangic < eskiBitis  &&  yeniBitis > eskiBaslangic
+        // Reddedilen ve iptal edilen randevular yine hesaba katılmaz.
+        private async Task<Randevu?> HayvaninCakisanRandevusuAsync(int evcilHayvanId, DateTime yeniBaslangic, DateTime yeniBitis)
+        {
+            return await _db.Randevular
+                .Include(r => r.EvcilHayvan)   // mesajda hayvanın adı gerekiyor
+                .Where(r => r.EvcilHayvanId == evcilHayvanId
+                    && r.Durum != RandevuDurumu.Reddedildi
+                    && r.Durum != RandevuDurumu.IptalEdildi)
+                .FirstOrDefaultAsync(r => yeniBaslangic < r.Bitis && yeniBitis > r.Baslangic);
+        }
+
         // UYGUN SAATLER: Hizmeti veren her hekimin o günkü çalışma aralığı 30 dakikalık adımlarla gezilir,
         // UygunMuAsync'in "uygun" dediği saatler listeye eklenir. Böylece kurallar ikinci kez yazılmaz.
-        public async Task<List<UygunSaat>> UygunSaatlerAsync(int hizmetId, DateTime tarih)
+        // evcilHayvanId verilirse hayvanın başka randevusu olan saatler de (kural 5) listeye girmez.
+        // Hayvanın sahiplik kontrolü çağıran tarafta yapılmış olmalı.
+        public async Task<List<UygunSaat>> UygunSaatlerAsync(int hizmetId, DateTime tarih, int? evcilHayvanId = null)
         {
             var gun = tarih.DayOfWeek;
             var hekimler = await _db.Veterinerler
@@ -108,7 +134,7 @@ namespace VetKlinik.Services
                     var son = tarih.Date + aralik.Bitis.ToTimeSpan();
                     while (saat < son)
                     {
-                        var kontrol = await UygunMuAsync(hekim.Id, hizmetId, saat);
+                        var kontrol = await UygunMuAsync(hekim.Id, hizmetId, saat, evcilHayvanId);
                         if (kontrol.Uygun)
                             sonuc.Add(new UygunSaat(hekim.Id, hekim.AdSoyad, saat));
                         saat = saat.AddMinutes(AdimDakika);
@@ -129,7 +155,7 @@ namespace VetKlinik.Services
             if (hayvan == null)
                 return (false, "Seçilen hayvan bulunamadı.", null);
 
-            var kontrol = await UygunMuAsync(veterinerId, hizmetId, baslangic);
+            var kontrol = await UygunMuAsync(veterinerId, hizmetId, baslangic, hayvan.Id);
             if (!kontrol.Uygun)
                 return (false, kontrol.Mesaj, null);
 
@@ -182,6 +208,113 @@ namespace VetKlinik.Services
             randevu.Durum = RandevuDurumu.IptalEdildi;
             await _db.SaveChangesAsync();
             return (true, $"{randevu.Baslangic:dd.MM.yyyy HH:mm} randevusu iptal edildi.");
+        }
+
+        // ===== HEKİM / ADMİN TARAFI (onay, red, muayene notu) =====
+
+        // ERİŞİM KURALI: Admin bütün randevuları, Veteriner sadece kendisine alınmış randevuları görür.
+        // Bütün yönetim sorguları buradan başladığı için hekim, adres çubuğuna başka hekimin randevu id'sini
+        // yazsa bile kayıt bulunmaz (null → 404). Böylece başkasının randevusunu onaylayamaz.
+        private IQueryable<Randevu> ErisilebilirRandevular(string kullaniciId, string rol)
+        {
+            var sorgu = _db.Randevular
+                .Include(r => r.EvcilHayvan).ThenInclude(h => h!.Sahip)   // hekim, hayvanın sahibini de görsün
+                .Include(r => r.Veteriner)
+                .Include(r => r.Hizmet)
+                .AsQueryable();
+
+            if (rol == "Admin")
+                return sorgu;
+
+            return sorgu.Where(r => r.Veteriner!.KullaniciId == kullaniciId);
+        }
+
+        // Onay bekleyen randevular (en yakın tarih üstte)
+        public async Task<List<Randevu>> BekleyenlerAsync(string kullaniciId, string rol)
+        {
+            return await ErisilebilirRandevular(kullaniciId, rol)
+                .Where(r => r.Durum == RandevuDurumu.Bekliyor)
+                .OrderBy(r => r.Baslangic)
+                .ToListAsync();
+        }
+
+        // Onaylanmış, saati gelmiş ama henüz muayene notu girilmemiş randevular
+        public async Task<List<Randevu>> NotBekleyenlerAsync(string kullaniciId, string rol)
+        {
+            var simdi = DateTime.Now;
+            return await ErisilebilirRandevular(kullaniciId, rol)
+                .Where(r => r.Durum == RandevuDurumu.Onaylandi && r.Baslangic <= simdi)
+                .OrderBy(r => r.Baslangic)
+                .ToListAsync();
+        }
+
+        // "Bugünkü randevularım": bugün 00:00 ile yarın 00:00 arası; reddedilen ve iptal edilenler gösterilmez
+        public async Task<List<Randevu>> BugunkulerAsync(string kullaniciId, string rol)
+        {
+            var bugun = DateTime.Today;
+            var yarin = bugun.AddDays(1);
+            return await ErisilebilirRandevular(kullaniciId, rol)
+                .Where(r => r.Baslangic >= bugun && r.Baslangic < yarin)
+                .Where(r => r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi)
+                .OrderBy(r => r.Baslangic)
+                .ToListAsync();
+        }
+
+        // ID DEĞİŞTİRME KORUMASI (hekim/admin için): erişemediği randevuysa null döner → controller 404 verir
+        public async Task<Randevu?> YonetimRandevuGetirAsync(int id, string kullaniciId, string rol)
+        {
+            return await ErisilebilirRandevular(kullaniciId, rol)
+                .FirstOrDefaultAsync(r => r.Id == id);
+        }
+
+        // Sadece "Bekliyor" durumundaki randevu onaylanır veya reddedilir.
+        // Randevu YonetimRandevuGetirAsync ile (erişim kontrolüyle) getirilmiş olmalı.
+        public async Task<(bool Basarili, string Mesaj)> OnaylaAsync(Randevu randevu)
+        {
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+                return (false, "Sadece onay bekleyen randevular onaylanabilir.");
+            // Butonu gizlemek yetmez: eski bir sayfadan veya elle gönderilen POST da burada durur
+            if (!OnaylanabilirMi(randevu))
+                return (false, "Saati geçmiş bir randevu onaylanamaz. Reddedebilirsiniz.");
+
+            randevu.Durum = RandevuDurumu.Onaylandi;
+            await _db.SaveChangesAsync();
+            return (true, $"{randevu.EvcilHayvan?.Ad} – {randevu.Baslangic:dd.MM.yyyy HH:mm} randevusu onaylandı.");
+        }
+
+        public async Task<(bool Basarili, string Mesaj)> ReddetAsync(Randevu randevu)
+        {
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+                return (false, "Sadece onay bekleyen randevular reddedilebilir.");
+
+            // Reddedilen randevu çakışma kontrolüne girmez, o saat tekrar boşalır (bkz. CakisanRandevuAsync)
+            randevu.Durum = RandevuDurumu.Reddedildi;
+            await _db.SaveChangesAsync();
+            return (true, $"{randevu.EvcilHayvan?.Ad} – {randevu.Baslangic:dd.MM.yyyy HH:mm} randevusu reddedildi.");
+        }
+
+        // Muayene yapıldıktan sonra: onaylanmış ve saati gelmiş randevu "Tamamlandı" olur, muayene notu kaydedilir
+        public async Task<(bool Basarili, string Mesaj)> TamamlaAsync(Randevu randevu, string muayeneNotu)
+        {
+            if (!TamamlanabilirMi(randevu))
+                return (false, "Sadece onaylanmış ve saati gelmiş randevular tamamlanabilir.");
+
+            randevu.Durum = RandevuDurumu.Tamamlandi;
+            randevu.MuayeneNotu = muayeneNotu.Trim();
+            await _db.SaveChangesAsync();
+            return (true, $"{randevu.EvcilHayvan?.Ad} muayenesi tamamlandı, not kaydedildi.");
+        }
+
+        // Onay butonu da (view) servis de aynı şartı kullanır: bekliyor ve saati henüz gelmemiş
+        public static bool OnaylanabilirMi(Randevu randevu)
+        {
+            return randevu.Durum == RandevuDurumu.Bekliyor && randevu.Baslangic > DateTime.Now;
+        }
+
+        // Hem servis hem view aynı şartı kullansın diye ayrı metot (view'da buton sadece bu true ise çıkar)
+        public static bool TamamlanabilirMi(Randevu randevu)
+        {
+            return randevu.Durum == RandevuDurumu.Onaylandi && randevu.Baslangic <= DateTime.Now;
         }
 
         // Randevu formundaki hizmet listesi
