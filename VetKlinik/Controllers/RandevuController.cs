@@ -33,8 +33,8 @@ namespace VetKlinik.Controllers
             return View(randevular);
         }
 
-        // GET: /Randevu/Al?evcilHayvanId=1&hizmetId=2&tarih=2026-12-10
-        // Sayfanın üstündeki form GET ile buraya gelir; hizmet ve tarih seçildiyse boş saatler de hesaplanır.
+        // GET: /Randevu/Al?evcilHayvanId=1&hizmetId=2&tarih=2026-12-10  (parametreler isteğe bağlı, seçimleri önceden doldurur)
+        // Boş saatleri burada hesaplamıyoruz: sayfa açılınca jQuery /api/veterinerler/uygun ucundan çeker.
         // Parametreler ayrı ayrı alınıyor: ViewModel alsaydık ilk açılışta [Required] hataları boşuna görünürdü.
         public async Task<IActionResult> Al(int? evcilHayvanId, int? hizmetId, DateTime? tarih)
         {
@@ -44,7 +44,7 @@ namespace VetKlinik.Controllers
                 HizmetId = hizmetId,
                 Tarih = tarih ?? DateTime.Today.AddDays(1)
             };
-            await SayfaVerileriniHazirla(model, saatleriAra: hizmetId != null && tarih != null);
+            await SayfaVerileriniHazirla(model);
             return View(model);
         }
 
@@ -73,7 +73,7 @@ namespace VetKlinik.Controllers
                 ModelState.AddModelError(string.Empty, sonuc.Mesaj);
             }
 
-            await SayfaVerileriniHazirla(model, saatleriAra: model.HizmetId != null && model.Tarih != null);
+            await SayfaVerileriniHazirla(model);
             return View(model);
         }
 
@@ -92,17 +92,11 @@ namespace VetKlinik.Controllers
 
         // ----- Yardımcı metotlar -----
 
-        // Açılır listeler (kullanıcının hayvanları, hizmetler) ve istenirse o günün boş saatleri
-        private async Task SayfaVerileriniHazirla(RandevuAlViewModel model, bool saatleriAra)
+        // Açılır listeler: kullanıcının hayvanları ve hizmetler
+        private async Task SayfaVerileriniHazirla(RandevuAlViewModel model)
         {
             model.Hayvanlar = await _hayvanServisi.KullanicininHayvanlariAsync(KullaniciId);
             model.Hizmetler = await _randevuServisi.HizmetlerAsync();
-
-            if (saatleriAra)
-            {
-                model.SaatlerArandi = true;
-                model.UygunSaatler = await _randevuServisi.UygunSaatlerAsync(model.HizmetId!.Value, model.Tarih!.Value);
-            }
         }
 
         // "3|10:30" değerini hekim id'si (3) ve tam başlangıç zamanına (seçilen gün + 10:30) çevirir.

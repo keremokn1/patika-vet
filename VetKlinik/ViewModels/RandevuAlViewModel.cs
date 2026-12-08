@@ -1,5 +1,5 @@
 // "06 / Randevu Al" sayfasının formu: hayvan, hizmet, tarih ve seçilen hekim+saat.
-// Sayfadaki açılır listeler ve bulunan boş saatler de bu sınıfla view'a taşınır.
+// Sayfadaki açılır listeler de bu sınıfla view'a taşınır. Boş saatler ise jQuery ile API'den gelir (site.js).
 using System.ComponentModel.DataAnnotations;
 using VetKlinik.Models;
 
@@ -20,7 +20,7 @@ namespace VetKlinik.ViewModels
         [Display(Name = "Tarih")]
         public DateTime? Tarih { get; set; }
 
-        // Seçilen saat kutucuğunun değeri, ör. "3|10:30" (hekim id | saat). Bkz. UygunSaat.SecimDegeri
+        // Seçilen saat kutucuğunun değeri, ör. "3|10:30" (hekim id | saat). Kutucukları site.js oluşturur.
         [Required(ErrorMessage = "Listeden bir saat seçin.")]
         [Display(Name = "Hekim ve Saat")]
         public string? Secim { get; set; }
@@ -28,9 +28,5 @@ namespace VetKlinik.ViewModels
         // ----- Sadece ekranda göstermek için (formdan gelmez) -----
         public List<EvcilHayvan> Hayvanlar { get; set; } = new();
         public List<Hizmet> Hizmetler { get; set; } = new();
-        public List<UygunSaat> UygunSaatler { get; set; } = new();
-
-        // Hizmet ve tarih seçilip "Uygun saatleri göster" butonuna basıldı mı? (3. adım ancak o zaman görünür)
-        public bool SaatlerArandi { get; set; }
     }
 }

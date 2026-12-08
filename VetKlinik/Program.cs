@@ -40,12 +40,32 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // API istekleri (/api/...) giriş sayfasına yönlendirilmesin: jQuery veya Postman HTML sayfası değil,
+    // doğru durum kodunu beklemeli. Giriş yoksa 401, yetki yoksa 403 dönüyoruz; diğer sayfalarda eskisi gibi yönlendirme.
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // İş kuralı servisleri. Scoped: her istek için bir tane oluşur, DbContext ile aynı ömürde yaşar.
 builder.Services.AddScoped<EvcilHayvanService>();
 builder.Services.AddScoped<AsiService>();
 builder.Services.AddScoped<RandevuService>();
+builder.Services.AddScoped<RaporService>();
 
 var app = builder.Build();
 
@@ -65,7 +85,9 @@ if (!app.Environment.IsDevelopment())
 
 // Gövdesi boş hata yanıtlarında (ör. NotFound()) tarayıcı beyaz sayfa göstermesin diye
 // istek bu sayfada yeniden çalıştırılır. Adres ve 404 durum kodu değişmez.
-app.UseStatusCodePagesWithReExecute("/Home/SayfaBulunamadi");
+// /api istekleri hariç: API'ye HTML hata sayfası değil, sadece durum kodu (ve JSON) dönmeli.
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/SayfaBulunamadi"));
 
 app.UseHttpsRedirection();
 // MapStaticAssets sadece derleme anında var olan dosyaları sunar.
