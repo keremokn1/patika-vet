@@ -1,0 +1,200 @@
+@* Patika karakterinin inline SVG çizimi (özgün tasarım): monitör kafa, sarkan köpek kulakları, anten,
+   ekranda gözler + EKG ağız, tasma, künye ve stetoskop. Hareketleri asistan.js grup id'leri üzerinden verir
+   (#kafa, #kulak-sol, #kulak-sag, #gozler, #ekg, #anten-isik, #govde). *@
+<svg id="patika" viewBox="0 0 800 900" role="img" aria-label="Patika, dijital veteriner asistanı" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g-kabuk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f5f0"/><stop offset=".55" stop-color="#e3e2dc"/><stop offset="1" stop-color="#c3c3bd"/>
+    </linearGradient>
+    <radialGradient id="g-kabuk-parlak" cx=".32" cy=".18" r=".55">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-kenar-golge" x1="0" x2="1">
+      <stop offset="0" stop-color="#6d7073" stop-opacity=".35"/><stop offset=".18" stop-color="#6d7073" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#6d7073" stop-opacity="0"/><stop offset="1" stop-color="#6d7073" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="g-cerceve" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9bcbd"/><stop offset="1" stop-color="#8d9193"/>
+    </linearGradient>
+    <linearGradient id="g-cam" x1="0" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#2b3236"/><stop offset=".5" stop-color="#0e1315"/><stop offset="1" stop-color="#191f22"/>
+    </linearGradient>
+    <radialGradient id="g-cam-vinyet" cx=".5" cy=".5" r=".7">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
+    </radialGradient>
+    <radialGradient id="g-goz">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fbfff2"/>
+      <stop offset=".72" stop-color="#EDF882" stop-opacity=".28"/><stop offset="1" stop-color="#EDF882" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-yansima" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g-kulak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#555c60"/><stop offset=".55" stop-color="#2e3437"/><stop offset="1" stop-color="#1d2124"/>
+    </linearGradient>
+    <radialGradient id="g-mentese" cx=".38" cy=".32" r=".7">
+      <stop offset="0" stop-color="#fafaf7"/><stop offset=".6" stop-color="#c9cbc9"/><stop offset="1" stop-color="#8e9294"/>
+    </radialGradient>
+    <linearGradient id="g-namlu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfcf8"/><stop offset=".6" stop-color="#e6e4de"/><stop offset="1" stop-color="#c8c7c1"/>
+    </linearGradient>
+    <radialGradient id="g-burun" cx=".4" cy=".3" r=".75">
+      <stop offset="0" stop-color="#565e62"/><stop offset=".55" stop-color="#22282b"/><stop offset="1" stop-color="#0f1214"/>
+    </radialGradient>
+    <linearGradient id="g-boyun" x1="0" x2="1">
+      <stop offset="0" stop-color="#7f8487"/><stop offset=".45" stop-color="#c8cbca"/><stop offset=".7" stop-color="#b3b6b6"/><stop offset="1" stop-color="#787d80"/>
+    </linearGradient>
+    <linearGradient id="g-tasma" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#454b4f"/><stop offset="1" stop-color="#22272a"/>
+    </linearGradient>
+    <radialGradient id="g-gogus" cx=".5" cy=".05" r=".95">
+      <stop offset="0" stop-color="#efeee9"/><stop offset=".45" stop-color="#d9d9d4"/><stop offset="1" stop-color="#b4b6b7"/>
+    </radialGradient>
+    <linearGradient id="g-solma" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="m-solma" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="900">
+      <rect width="800" height="900" fill="url(#g-solma)"/>
+    </mask>
+    <pattern id="p-tarama" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 1.5h6" stroke="#dff3f0" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <clipPath id="c-cam"><rect x="274" y="244" width="252" height="196" rx="34"/></clipPath>
+    <filter id="f-parilti" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="f-yumusak" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="f-ince" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+
+  <!-- ===== GÖVDE: göğüs, boyun, tasma, stetoskop ===== -->
+  <g id="govde"><g transform="translate(0 -26)">
+    <g mask="url(#m-solma)">
+      <!-- göğüs kabuğu: insan omzu değil, öne doğru yuvarlanan köpek göğsü -->
+      <path d="M80 900C92 770 180 690 300 660Q400 640 500 660C620 690 708 770 720 900Z" fill="url(#g-gogus)"/>
+      <path d="M80 900C92 770 180 690 300 660Q400 640 500 660C620 690 708 770 720 900" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+      <path d="M210 900C222 800 270 735 340 712M590 900C578 800 530 735 460 712" fill="none" stroke="#8f9395" stroke-opacity=".35" stroke-width="2"/>
+      <path d="M400 712V900" stroke="#8f9395" stroke-opacity=".25" stroke-width="2"/>
+      <!-- göğüste küçük pati rozeti -->
+      <g transform="translate(604 790)" fill="#8f9395" fill-opacity=".55">
+        <ellipse cx="0" cy="6" rx="8" ry="6.5"/><circle cx="-10" cy="-3" r="3.4"/><circle cx="-4" cy="-9" r="3.4"/><circle cx="4" cy="-9" r="3.4"/><circle cx="10" cy="-3" r="3.4"/>
+      </g>
+    </g>
+    <!-- boyun: halkalı silindir -->
+    <path d="M338 540H462V676Q400 690 338 676Z" fill="url(#g-boyun)"/>
+    <path d="M338 584Q400 596 462 584M338 618Q400 630 462 618" fill="none" stroke="#5e6366" stroke-opacity=".55" stroke-width="2.5"/>
+    <!-- kafanın boyna düşen gölgesi (kafayla birlikte kayar) -->
+    <ellipse id="kafa-golge" cx="400" cy="572" rx="150" ry="26" fill="#2d3134" opacity=".42" filter="url(#f-yumusak)"/>
+    <!-- tasma -->
+    <path d="M314 636Q400 662 486 636L489 670Q400 698 311 670Z" fill="url(#g-tasma)"/>
+    <path d="M320 646Q400 670 480 646" fill="none" stroke="#9aa0a2" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <path d="M318 662Q400 688 482 662" fill="none" stroke="#9aa0a2" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <!-- stetoskop: boynun arkasından iki yana sarkar -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M326 664C300 700 286 744 292 800" stroke="#24292c" stroke-width="8"/>
+      <path d="M326 664C300 700 286 744 292 800" stroke="#5d6468" stroke-width="2" transform="translate(-2 -1)"/>
+      <path d="M474 664C500 700 514 734 516 766" stroke="#24292c" stroke-width="8"/>
+      <path d="M474 664C500 700 514 734 516 766" stroke="#5d6468" stroke-width="2" transform="translate(-2 -1)"/>
+      <path d="M516 764Q500 780 498 806M516 764Q532 780 534 806" stroke="#9ea3a5" stroke-width="5"/>
+    </g>
+    <ellipse cx="498" cy="810" rx="5" ry="6" fill="#24292c"/><ellipse cx="534" cy="810" rx="5" ry="6" fill="#24292c"/>
+    <rect x="508" y="756" width="16" height="12" rx="3" fill="#7c8285"/>
+    <g transform="translate(292 818)">
+      <circle r="22" fill="url(#g-mentese)" stroke="#5d6366" stroke-width="3"/>
+      <circle r="13" fill="#d6d8d6" stroke="#8f9395" stroke-width="2"/>
+      <circle cx="-5" cy="-6" r="4" fill="#fff" opacity=".8"/>
+    </g>
+    <!-- halka ve kemik künye -->
+    <circle cx="400" cy="690" r="9" fill="none" stroke="#a7abac" stroke-width="4"/>
+    <g id="kunye" transform="translate(400 720)">
+      <g fill="#4f5558" transform="translate(0 2)"><rect x="-40" y="-12" width="80" height="24" rx="4"/><circle cx="-41" cy="-9" r="12"/><circle cx="-41" cy="9" r="12"/><circle cx="41" cy="-9" r="12"/><circle cx="41" cy="9" r="12"/></g>
+      <g fill="#f1f0ea"><rect x="-40" y="-10" width="80" height="20" rx="3"/><circle cx="-41" cy="-9" r="10"/><circle cx="-41" cy="9" r="10"/><circle cx="41" cy="-9" r="10"/><circle cx="41" cy="9" r="10"/></g>
+      <path d="M-46 -15A9 9 0 0 1-34 -14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <text y="5" text-anchor="middle" font-family="Jost,system-ui,sans-serif" font-weight="500" font-size="14" letter-spacing="1.5" fill="#2b3033">PATİKA</text>
+    </g>
+  </g></g>
+
+  <!-- ===== KAFA (boynun üst noktası 400,590 etrafında döner) ===== -->
+  <g id="kafa">
+    <!-- sarkan köpek kulakları (kabuğun arkasında, menteşeden sallanır) -->
+    <g id="kulak-sol">
+      <path d="M268 212C232 194 194 214 180 262C160 326 152 424 172 500C184 546 232 550 246 510C258 470 262 400 266 330C268 282 282 236 268 212Z" fill="url(#g-kulak)"/>
+      <path d="M252 232C214 230 196 270 188 320C178 390 182 460 196 500" fill="none" stroke="#8a9194" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="5 5"/>
+      <path d="M240 270C228 330 226 420 236 490" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6" stroke-linecap="round" filter="url(#f-ince)"/>
+    </g>
+    <g id="kulak-sag">
+      <path d="M532 212C568 194 606 214 620 262C640 326 648 424 628 500C616 546 568 550 554 510C542 470 538 400 534 330C532 282 518 236 532 212Z" fill="url(#g-kulak)"/>
+      <path d="M548 232C586 230 604 270 612 320C622 390 618 460 604 500" fill="none" stroke="#8a9194" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="5 5"/>
+      <path d="M560 270C572 330 574 420 564 490" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6" stroke-linecap="round" filter="url(#f-ince)"/>
+    </g>
+
+    <!-- kabuk -->
+    <g id="kabuk">
+      <g id="anten">
+        <path d="M400 186Q398 150 408 116" fill="none" stroke="#6b7175" stroke-width="7" stroke-linecap="round"/>
+        <path d="M400 186Q398 150 408 116" fill="none" stroke="#e8e9e5" stroke-width="2" stroke-linecap="round"/>
+        <circle id="anten-isik" cx="410" cy="106" r="10" fill="#EDF882" filter="url(#f-parilti)"/>
+        <circle cx="407" cy="103" r="3" fill="#fff"/>
+        <ellipse cx="400" cy="188" rx="22" ry="9" fill="url(#g-cerceve)"/>
+      </g>
+      <path id="kabuk-yuzey" d="M262 204Q400 160 538 204Q588 222 588 292L580 470Q574 544 500 564Q400 590 300 564Q226 544 220 470L212 292Q212 222 262 204Z" fill="url(#g-kabuk)"/>
+      <path d="M262 204Q400 160 538 204Q588 222 588 292L580 470Q574 544 500 564Q400 590 300 564Q226 544 220 470L212 292Q212 222 262 204Z" fill="url(#g-kabuk-parlak)"/>
+      <path d="M262 204Q400 160 538 204Q588 222 588 292L580 470Q574 544 500 564Q400 590 300 564Q226 544 220 470L212 292Q212 222 262 204Z" fill="url(#g-kenar-golge)"/>
+      <path d="M268 212Q400 172 532 212" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>
+      <path d="M226 470Q232 536 300 556Q400 580 500 556Q568 536 574 470" fill="none" stroke="#8b8f91" stroke-opacity=".35" stroke-width="2"/>
+      <!-- menteşe kapakları -->
+      <g transform="translate(252 232)"><circle r="21" fill="url(#g-mentese)" stroke="#7d8285" stroke-width="2"/><circle r="8" fill="#5d6366"/><circle cx="-6" cy="-7" r="4" fill="#fff" opacity=".7"/></g>
+      <g transform="translate(548 232)"><circle r="21" fill="url(#g-mentese)" stroke="#7d8285" stroke-width="2"/><circle r="8" fill="#5d6366"/><circle cx="-6" cy="-7" r="4" fill="#fff" opacity=".7"/></g>
+      <circle cx="236" cy="420" r="4" fill="#9a9ea0"/><circle cx="564" cy="420" r="4" fill="#9a9ea0"/>
+    </g>
+
+    <!-- yüz: ekran (kabuktan daha çok kayar → dönme hissi) -->
+    <g id="yuz">
+      <rect x="260" y="230" width="280" height="224" rx="46" fill="url(#g-cerceve)"/>
+      <rect x="260" y="230" width="280" height="224" rx="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+      <rect x="274" y="244" width="252" height="196" rx="34" fill="url(#g-cam)"/>
+      <g clip-path="url(#c-cam)">
+        <rect x="274" y="244" width="252" height="196" fill="url(#p-tarama)"/>
+        <g id="gozler">
+          <g id="goz-sol"><g class="goz-sekil" data-cx="346" data-cy="320">
+            <circle cx="346" cy="320" r="46" fill="url(#g-goz)" opacity=".32" filter="url(#f-parilti)"/>
+            <circle cx="346" cy="320" r="30" fill="url(#g-goz)"/>
+            <circle cx="337" cy="309" r="6" fill="#fff"/>
+          </g></g>
+          <g id="goz-sag"><g class="goz-sekil" data-cx="454" data-cy="320">
+            <circle cx="454" cy="320" r="46" fill="url(#g-goz)" opacity=".32" filter="url(#f-parilti)"/>
+            <circle cx="454" cy="320" r="30" fill="url(#g-goz)"/>
+            <circle cx="445" cy="309" r="6" fill="#fff"/>
+          </g></g>
+        </g>
+        <!-- EKG "ağız": konuşurken akar, susunca düzleşir -->
+        <g id="ekg" fill="none" stroke="#eef7d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#f-parilti)">
+          <path id="ekg-duz" d="M320 400H480" stroke-opacity=".55"/>
+          <path id="ekg-atis" d="M320 400H366L374 386L384 416L393 392L399 404L405 400H480"/>
+        </g>
+        <!-- konu LED'leri -->
+        <g id="ledler">
+          <circle cx="470" cy="426" r="2.6" fill="#596064"/><circle cx="480" cy="426" r="2.6" fill="#596064"/><circle cx="490" cy="426" r="2.6" fill="#596064"/>
+          <circle cx="500" cy="426" r="2.6" fill="#596064"/><circle cx="510" cy="426" r="2.6" fill="#596064"/><circle cx="520" cy="426" r="2.6" fill="#596064"/>
+        </g>
+        <rect id="cam-vinyet" x="274" y="244" width="252" height="196" fill="url(#g-cam-vinyet)"/>
+        <path id="yansima" d="M250 300L350 200H410L310 300Z" fill="url(#g-yansima)" transform="translate(40 60)"/>
+      </g>
+      <rect x="275" y="245" width="250" height="194" rx="33" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+    </g>
+
+    <!-- burun bloğu: ekranın önüne taşar, en çok o kayar -->
+    <g id="namlu">
+      <ellipse cx="400" cy="546" rx="72" ry="14" fill="#3a3e41" opacity=".35" filter="url(#f-ince)"/>
+      <path d="M336 456Q338 432 400 430Q462 432 464 456L468 502Q468 544 400 548Q332 544 332 502Z" fill="url(#g-namlu)"/>
+      <path d="M342 456Q344 438 400 436Q456 438 458 456" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M336 456Q338 432 400 430Q462 432 464 456L468 502Q468 544 400 548Q332 544 332 502Z" fill="none" stroke="#9a9d9f" stroke-opacity=".45" stroke-width="1.5"/>
+      <g id="burun">
+        <path d="M370 454Q400 442 430 454Q440 462 426 478Q414 490 400 490Q386 490 374 478Q360 462 370 454Z" fill="url(#g-burun)"/>
+        <ellipse cx="389" cy="468" rx="4.5" ry="3" fill="#07090a"/><ellipse cx="411" cy="468" rx="4.5" ry="3" fill="#07090a"/>
+        <path d="M380 452Q394 447 406 450" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <path d="M400 490V506M400 506Q388 520 374 512M400 506Q412 520 426 512" fill="none" stroke="#7c8183" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

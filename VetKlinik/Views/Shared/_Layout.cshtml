@@ -138,6 +138,18 @@
         </div>
     </footer>
 
+    @* Patika asistanına giden küçük yuvarlak buton (asistan sayfası kendi layout'unu kullandığı için orada çıkmaz) *@
+    <a class="asistan-baslat" asp-controller="Asistan" asp-action="Index" aria-label="Patika asistanıyla konuş" title="Patika asistanı">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+            @* köpek kulakları, monitör kasası, ayak ve iki göz *@
+            <path d="M8 8C5 8 3.5 11 4 16c.3 2 2.2 2 2.6.4L8 11z" fill="currentColor" />
+            <path d="M24 8c3 0 4.5 3 4 8-.3 2-2.2 2-2.6.4L24 11z" fill="currentColor" />
+            <rect x="7" y="7" width="18" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M13 27h6M16 23v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <g class="baslat-gozler" fill="currentColor"><circle cx="12.5" cy="15" r="2" /><circle cx="19.5" cy="15" r="2" /></g>
+        </svg>
+    </a>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

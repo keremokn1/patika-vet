@@ -20,15 +20,18 @@ namespace VetKlinik.Controllers
         }
 
         [HttpGet]
-        public IActionResult Kayit()
+        public IActionResult Kayit(string? returnUrl = null)
         {
+            // Giriş'teki gibi: kayıttan sonra kullanıcı geldiği sayfaya (ör. /Asistan) dönsün
+            ViewData["ReturnUrl"] = returnUrl;
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Kayit(KayitViewModel model)
+        public async Task<IActionResult> Kayit(KayitViewModel model, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid) return View(model);
 
             // Kullanıcı adı olarak e-postayı kullanıyoruz; kullanıcı ayrıca bir ad uydurmak zorunda kalmasın
@@ -51,6 +54,12 @@ namespace VetKlinik.Controllers
             await _girisYoneticisi.SignInAsync(kullanici, isPersistent: false);
 
             TempData["Mesaj"] = $"Hoş geldin {kullanici.AdSoyad}! Hesabın oluşturuldu.";
+
+            // Url.IsLocalUrl: sadece kendi sitemize yönlendir, dışarıdan verilen bir adrese değil
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
             return RedirectToAction("Index", "Home");
         }
 

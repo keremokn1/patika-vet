@@ -1,0 +1,70 @@
+@* Sadece Patika asistan sayfasının kullandığı açık renkli "stüdyo" layout'u.
+   Sitenin koyu _Layout'undan bilerek ayrı: üst menü, Hemen Ulaşın menüsü ve köşe butonları burada. *@
+@model AsistanViewModel
+@{
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var uye = User.IsInRole("Uye");
+}
+<!DOCTYPE html>
+@* lang="tr": büyük harfe çevirmede "i" doğru "İ" olsun, tarayıcı da metni Türkçe okusun *@
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · PATİKA / VET</title>
+    <link rel="stylesheet" href="~/css/asistan.css" asp-append-version="true" />
+</head>
+<body>
+    @* Klinik bilgileri ve giriş durumu data- attribute'larıyla JS'e aktarılır (asistan.js bunları okur) *@
+    <div class="studyo giris-bekle" id="sahne"
+         data-telefon="@Model.Telefon" data-telefon-link="@Model.TelefonLinki"
+         data-harita="@Model.HaritaLinki" data-adres="@Model.Adres"
+         data-giris="@(girisYapti ? "1" : "0")" data-uye="@(uye ? "1" : "0")">
+
+        <!-- Üst menü -->
+        <header class="ust-menu">
+            <a class="logo" asp-controller="Home" asp-action="Index" aria-label="Patika Vet ana sayfa"><span>PATİKA VET<sup>®</sup></span>
+                <svg class="pati-isaret" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+                    <ellipse cx="20" cy="26" rx="8" ry="6.5" /><ellipse cx="9" cy="17" rx="3.4" ry="4.4" transform="rotate(-20 9 17)" />
+                    <ellipse cx="16" cy="10.5" rx="3.4" ry="4.6" transform="rotate(-6 16 10.5)" /><ellipse cx="24" cy="10.5" rx="3.4" ry="4.6" transform="rotate(6 24 10.5)" />
+                    <ellipse cx="31" cy="17" rx="3.4" ry="4.4" transform="rotate(20 31 17)" />
+                </svg>
+            </a>
+            <nav class="menu-linkler" aria-label="Ana menü">
+                <a asp-controller="Hizmet" asp-action="Liste">Hizmetler</a>, <a asp-controller="Veteriner" asp-action="Hekimler">Ekibimiz</a>, <a asp-controller="Randevu" asp-action="Al">Randevu</a>, <a asp-controller="Home" asp-action="Index" asp-fragment="klinik">İletişim</a>
+            </nav>
+
+            <!-- Hemen Ulaşın menüsü: telefon, adres ve harita linki Klinik kaydından gelir -->
+            <div class="ulasim" id="ulasim">
+                <button class="hemen" type="button" id="hemen-buton" aria-expanded="false" aria-controls="ulasim-panel">Hemen Ulaşın</button>
+                <div class="ulasim-panel" id="ulasim-panel" role="menu">
+                    <a role="menuitem" href="@Model.TelefonLinki"><span class="ikon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.6 1.5l1.9 2.6c.3.4.2 1-.2 1.3l-1 .8c.7 1.6 2 2.9 3.5 3.6l.8-1c.3-.4.9-.5 1.3-.2l2.6 1.9c.4.3.5.8.2 1.2l-1 1.4c-.4.6-1.2.8-1.9.6C6.4 12.5 3.5 9.6 2.3 5.2c-.2-.7 0-1.5.6-1.9l1.4-1c.1-.1.2-.1.3-.1z" /></svg></span><span>Ara<small>@Model.Telefon</small></span></a>
+                    <a role="menuitem" href="@Model.HaritaLinki" target="_blank" rel="noopener"><span class="ikon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 14.5s5-4.6 5-8.3a5 5 0 0 0-10 0c0 3.7 5 8.3 5 8.3z" /><circle cx="8" cy="6.2" r="1.8" /></svg></span><span>Yol tarifi<small>@Model.Adres</small></span></a>
+                    <a role="menuitem" href="mailto:merhaba@patikavet.com"><span class="ikon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="1.5" /><path d="M2.5 4.5L8 9l5.5-4.5" /></svg></span><span>E-posta<small>merhaba@patikavet.com</small></span></a>
+                    <a role="menuitem" asp-controller="Randevu" asp-action="Al"><span class="ikon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5 1.5v3M11 1.5v3" /></svg></span><span>Randevu al<small>Uygun saatleri gör</small></span></a>
+                    <button role="menuitem" type="button" class="acil-satir" id="menu-acil"><span class="ikon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l6.5 12H1.5z" /><rect x="7.2" y="5.5" width="1.6" height="4.5" fill="#E0533A" /><rect x="7.2" y="11" width="1.6" height="1.6" fill="#E0533A" /></svg></span><span>Acil durum<small>7/24 nöbetçi hekim</small></span></button>
+                </div>
+            </div>
+        </header>
+
+        @RenderBody()
+
+        <!-- Köşe kontrolleri -->
+        <button class="daire-buton" type="button" id="basa-don" aria-label="Başa dön">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L4 9l4 4" /><path d="M4 9h8a4 4 0 0 1 0 8h-2" /></svg>
+        </button>
+        <div class="ses-anahtar" role="group" aria-label="Ses">
+            <button type="button" id="ses-ac" aria-pressed="false" aria-label="Sesi aç">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z" fill="currentColor" /><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.4 6.4 0 0 1 0 9" /></svg>
+            </button>
+            <button type="button" id="ses-kapat" aria-pressed="true" aria-label="Sesi kapat">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z" fill="currentColor" /><path d="M13 8l4 4M17 8l-4 4" /></svg>
+            </button>
+        </div>
+    </div>
+
+    @* jQuery: API çağrıları ($.getJSON / $.ajax) için. Bootstrap bu sayfada gerekmiyor. *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/asistan.js" asp-append-version="true"></script>
+</body>
+</html>

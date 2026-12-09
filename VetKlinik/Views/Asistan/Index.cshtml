@@ -1,0 +1,31 @@
+@* 10 / ASİSTAN — Patika, dijital veteriner asistanı. Solda diyalog alanı, sağda karakter.
+   Haplara basınca asistan.js REST API'yi çağırır ve cevabı bu alana yazar. *@
+@model AsistanViewModel
+@{
+    ViewData["Title"] = "Patika Asistan";
+    Layout = "_StudyoLayout";
+}
+
+<!-- Sol diyalog: aria-live sayesinde ekran okuyucu değişen cevabı kendiliğinden okur -->
+<section class="diyalog" aria-live="polite">
+    <p class="tanitim sirali bulanik" id="tanitim">Merhaba, ben Patika.<br>Dijital veteriner asistanınız.</p>
+    <div class="icerik" id="icerik">
+        <h1 class="ana-metin sirali">Minik dostunuzun sağlığı için buradayım. Nasıl yardımcı olabilirim?</h1>
+        <div class="haplar">
+            <button class="hap sirali" type="button" data-konu="1">Randevu Oluştur</button>
+            <button class="hap sirali" type="button" data-konu="2">Acil Durum</button>
+            <button class="hap sirali" type="button" data-konu="3">Aşı Takvimi</button>
+            <button class="hap sirali" type="button" data-konu="4">Hizmetlerimiz</button>
+        </div>
+        <div class="eposta sirali">Bize yazın: <a href="mailto:merhaba@patikavet.com">merhaba@patikavet.com</a>
+            <button type="button" id="kopyala" aria-label="E-posta adresini kopyala">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" /><path d="M3 10.5V3.8C3 3.3 3.3 3 3.8 3h6.7" /></svg>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Karakter -->
+<div class="karakter-alan">
+    <partial name="_Karakter" />
+</div>

@@ -14,7 +14,7 @@
 
         <div class="col-lg-5 offset-lg-1">
             <div class="krem-kart">
-                <form asp-action="Kayit" method="post" class="form-koyu">
+                <form asp-action="Kayit" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="form-koyu">
                     <div asp-validation-summary="ModelOnly"></div>
 
                     <div class="mb-4">

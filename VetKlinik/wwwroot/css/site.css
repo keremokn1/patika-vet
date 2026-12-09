@@ -1657,6 +1657,43 @@ a:focus-visible, button:focus-visible {
     }
 }
 
+/* ===== ASİSTAN BAŞLATICI (sağ alttaki yuvarlak buton → /Asistan) =====
+   İçinde mini monitör ve iki göz; gözler CSS animasyonuyla arada bir kırpar (JS yok). */
+.asistan-baslat {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1000;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--krem);
+    color: var(--murekkep);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    transition: transform .3s ease;
+}
+.asistan-baslat:hover { transform: scale(1.08); color: var(--murekkep); }
+.asistan-baslat:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.asistan-baslat svg { width: 30px; height: 30px; }
+.asistan-baslat .baslat-gozler {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: baslat-kirp 4.5s infinite;
+}
+/* Sürenin çoğunda açık; sonda 150ms kadar kapanıp açılır */
+@keyframes baslat-kirp {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .asistan-baslat .baslat-gozler { animation: none; }
+}
+@media (max-width: 991.98px) {
+    .asistan-baslat { right: 1rem; bottom: 1rem; width: 48px; height: 48px; }
+}
+
 /* ===== FOOTER ===== */
 .site-alt {
     border-top: 1px solid var(--cizgi);
