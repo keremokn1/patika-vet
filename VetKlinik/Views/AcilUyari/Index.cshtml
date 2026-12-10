@@ -1,0 +1,51 @@
+@* Admin için acil uyarı tablosu: tarih, durum, telefon, not, görüldü mü, kim gördü. Sadece okuma. *@
+@model List<AcilUyari>
+@using VetKlinik.Services
+@{
+    ViewData["Title"] = "Acil Uyarılar";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "08", Etiket = "Yönetim · Acil Uyarılar", Baslik = "Acil uyarılar." }' />
+
+<div class="table-responsive">
+    <table class="table table-hover tablo-koyu align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>Telefon</th>
+                <th>Not</th>
+                <th>Görüldü mü?</th>
+                <th>Gören</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var uyari in Model)
+            {
+                <tr>
+                    <td>@uyari.Olusturma.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@uyari.Durum</td>
+                    @* tel: linki telefonda dokununca aramayı başlatır *@
+                    <td><a href="tel:@uyari.Telefon">@AcilUyariService.TelefonuBicimle(uyari.Telefon)</a></td>
+                    <td>@(uyari.Not ?? "—")</td>
+                    <td>
+                        @if (uyari.Gorulme == null)
+                        {
+                            <span class="rozet rozet-bekliyor">Bekliyor</span>
+                        }
+                        else
+                        {
+                            <span class="rozet rozet-tamamlandi">@uyari.Gorulme.Value.ToString("HH:mm")</span>
+                        }
+                    </td>
+                    <td>@(uyari.GorenKullanici?.AdSoyad ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="soluk">Henüz acil uyarı gelmedi. Uyarılar Patika asistanındaki "Kliniğe acil uyarı gönder" formundan gelir.</p>
+}

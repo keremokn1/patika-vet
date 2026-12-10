@@ -19,6 +19,7 @@ namespace VetKlinik.Data
         public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
         public DbSet<AsiKaydi> AsiKayitlari { get; set; }
         public DbSet<Randevu> Randevular { get; set; }
+        public DbSet<AcilUyari> AcilUyarilar { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -48,6 +49,13 @@ namespace VetKlinik.Data
                 .HasOne(r => r.Veteriner)
                 .WithMany(v => v.Randevular)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Uyarıyı gören kullanıcı silinirse uyarı kaydı silinmesin, sadece "kim gördü" bilgisi boşalsın
+            builder.Entity<AcilUyari>()
+                .HasOne(u => u.GorenKullanici)
+                .WithMany()
+                .HasForeignKey(u => u.GorenKullaniciId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // Not: Veteriner <-> Hizmet çoka-çok ilişkisi için ayar yazmıyoruz.
             // İki tarafta da List<> olduğu için EF Core "HizmetVeteriner" ara tablosunu kendisi oluşturur.

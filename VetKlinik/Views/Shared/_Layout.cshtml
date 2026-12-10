@@ -25,6 +25,11 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="@ViewData["GovdeSinifi"]">
+    @* Acil uyarı şeridi: sadece Admin ve Veteriner için. İçini acil-uyari.js doldurur; bekleyen uyarı yoksa gizli kalır. *@
+    @if (personel)
+    {
+        <div id="acil-serit" class="acil-serit" role="alert" aria-live="assertive" hidden></div>
+    }
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark ust-menu">
             <div class="container-fluid p-0">
@@ -61,6 +66,7 @@
                                 <button type="button" class="nav-link btn-metin etiket dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
                                 <ul class="dropdown-menu dropdown-menu-dark">
                                     <li><a class="dropdown-item" asp-controller="RandevuYonetim" asp-action="Index">Randevu Onayları</a></li>
+                                    <li><a class="dropdown-item" asp-controller="AcilUyari" asp-action="Index">Acil Uyarılar</a></li>
                                     <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Hekimler</a></li>
                                     <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlar</a></li>
@@ -153,6 +159,10 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (personel)
+    {
+        <script src="~/js/acil-uyari.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

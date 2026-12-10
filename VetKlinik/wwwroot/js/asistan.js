@@ -250,7 +250,13 @@
 
   // Hata cevabından kullanıcıya gösterilecek Türkçe mesaj. Servisin mesajı varsa ({ mesaj: "..." }) o kullanılır.
   function hataMesaji(xhr) {
-    if (xhr && xhr.responseJSON && xhr.responseJSON.mesaj) return xhr.responseJSON.mesaj;
+    const cevap = xhr && xhr.responseJSON;
+    if (cevap && cevap.mesaj) return cevap.mesaj;
+    // Boş zorunlu alanda [ApiController] kendi biçimiyle döner: { errors: { Telefon: ["..."] } } → ilk mesajı al
+    if (cevap && cevap.errors) {
+      const ilk = Object.values(cevap.errors)[0];
+      if (ilk && ilk.length) return ilk[0];
+    }
     if (xhr && xhr.status === 400) return "Formda eksik bilgi var, lütfen kontrol eder misin?";
     return ULASAMIYORUM;
   }
@@ -516,20 +522,38 @@
       '</form>', 2);
   }
 
-  // Doğrular, gönderir (şimdilik taklit; arka ucu ayrı bir adımda yazılacak), sonucu gösterir
+  // Uyarıyı API'ye gönderir. Telefon biçimi ve "5 dakikada bir" kuralı sunucuda (AcilUyariService);
+  // burada sadece durum seçilmiş mi diye bakıyoruz ki kullanıcı boşuna beklemesin.
   function acilGonder(e) {
     e.preventDefault();
     const f = e.target, hata = el("acil-hata");
     const durum = f.querySelector("input[name=durum]:checked");
-    const tel = f.telefon.value.replace(/\D/g, "");
     if (!durum) { hata.textContent = "Lütfen ne olduğunu seçin."; return; }
-    if (!/^0?5\d{9}$|^0?[2-4]\d{9}$/.test(tel)) { hata.textContent = "Geçerli bir telefon numarası girin (ör. 0532 123 45 67)."; f.telefon.focus(); return; }
     hata.textContent = "";
-    const veri = { durum: durum.value, telefon: tel, not: f.not.value.trim() };
-    // SONRAKİ ADIM: $.ajax({ url: "/api/acil-uyarilar", type: "POST", contentType: "application/json", data: JSON.stringify(veri) })
-    //   .done(acilBasarili).fail(acilHata);
+    const veri = { durum: durum.value, telefon: f.telefon.value, not: f.not.value.trim() };
+    const buton = f.querySelector("button[type=submit]");
+    buton.disabled = true;   // panikte çift tıklanırsa iki istek gitmesin
     sesCal("blip");
-    setTimeout(() => acilBasarili(veri), 400);
+    $.ajax({ url: "/api/acil-uyarilar", type: "POST", contentType: "application/json", data: JSON.stringify(veri) })
+      .done(acilBasarili)                                    // 201: cevapta kaydedilen uyarı var
+      .fail((xhr) => { buton.disabled = false; acilHata(xhr); });
+  }
+
+  // 400 (geçersiz telefon/durum) ve 429 (5 dk içinde tekrar) cevaplarında sunucunun mesajı gösterilir ve okunur.
+  // Sunucuya hiç ulaşılamadıysa (status 0) kullanıcı mutlaka aramaya yönlendirilir.
+  function acilHata(xhr) {
+    const hata = el("acil-hata");
+    const araHapi = el("acil-hemen-ara");
+    if (xhr.status === 400 || xhr.status === 429) {
+      hata.textContent = hataMesaji(xhr);
+      if (araHapi) araHapi.remove();   // sunucuya ulaşıldı; önceki denemenin "Hemen ara" hapı kalmasın
+    } else {
+      hata.textContent = "Uyarı gönderilemedi, lütfen hemen arayın: " + KLINIK.telefon;
+      // Mesajın hemen altına tek dokunuşla arayan hap (art arda denemede ikincisi eklenmez)
+      if (!araHapi) hata.insertAdjacentHTML("afterend",
+        '<div class="haplar" id="acil-hemen-ara"><a class="hap hap-koyu" href="' + KLINIK.telefonLink + '">Hemen ara</a></div>');
+    }
+    konus(hata.textContent);
   }
 
   function acilBasarili(veri) {

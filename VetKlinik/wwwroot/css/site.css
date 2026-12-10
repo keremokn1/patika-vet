@@ -11,6 +11,7 @@
     --murekkep: #14202f;       /* krem üstündeki yazı */
     --lime: #e8f27a;           /* vurgu kelime, hap buton */
     --kiremit: #b5604a;        /* "Acil" kartı, küçük vurgular, hata */
+    --mercan: #e0533a;         /* acil uyarı şeridi (personel paneli) */
     --soluk: #9aa3b8;          /* ikincil metin (koyu zeminde) */
     --cizgi: rgba(255, 255, 255, .18);
     --cizgi-koyu: rgba(20, 32, 47, .18);
@@ -78,6 +79,8 @@ body {
     font-family: var(--font-govde);
     min-height: 100vh;
     overflow-x: hidden;   /* sayfadan taşan dev daireler yatay kaydırma çubuğu açmasın */
+    /* Acil uyarı şeridi açıkken menü ve içerik onun altından başlasın. Değeri acil-uyari.js yazar; şerit yoksa 0. */
+    padding-top: var(--serit-yuksekligi, 0);
 }
 
 /* Film greni: düz dijital renk yerine hafif kâğıt dokusu (studyo-isigi.md). Tıklamaları engellemez. */
@@ -232,7 +235,7 @@ a:focus-visible, button:focus-visible {
 /* Ana sayfada menü hero fotoğrafının üstüne biner */
 .ana-sayfa .ust-menu {
     position: absolute;
-    top: 0;
+    top: var(--serit-yuksekligi, 0);   /* absolute olduğu için body'nin padding'i onu itmez; şerit kadar kendisi kayar */
     left: 0;
     right: 0;
 }
@@ -1481,7 +1484,7 @@ a:focus-visible, button:focus-visible {
 /* Ana sayfada mesaj, hero'nun üstüne binen menünün altına gelsin */
 .ana-sayfa .mesaj {
     position: absolute;
-    top: 6rem;
+    top: calc(6rem + var(--serit-yuksekligi, 0px));
     left: 0;
     right: 0;
     z-index: 11;
@@ -1657,6 +1660,96 @@ a:focus-visible, button:focus-visible {
     }
 }
 
+/* ===== ACİL UYARI ŞERİDİ (sadece Admin/Veteriner; acil-uyari.js doldurur) =====
+   fixed: kaydırınca da ekranın üstünde kalsın. Altındaki menüyü kapatmasın diye yüksekliği
+   --serit-yuksekligi olarak :root'a yazılır; body padding-top ve ana sayfa menüsü bu değeri kullanır. */
+.acil-serit {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background-color: var(--mercan);
+    color: var(--krem);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
+
+/* display ayarı hidden attribute'unu ezmesin: uyarı yoksa şerit hiç görünmez */
+.acil-serit[hidden] {
+    display: none;
+}
+
+.acil-satir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem 1.4rem;
+    padding: .7rem 3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .25);
+}
+
+.acil-satir:last-child {
+    border-bottom: 0;
+}
+
+/* Soldaki beyaz nokta: dikkat çeksin diye hafifçe yanıp söner (azaltılmış harekette durur) */
+.acil-satir::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--krem);
+    animation: acil-nabiz 1.2s ease-in-out infinite;
+}
+
+@keyframes acil-nabiz {
+    50% { opacity: .25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .acil-satir::before { animation: none; }
+}
+
+.acil-tel {
+    color: var(--krem);
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: .05em;
+}
+
+.acil-tel:hover {
+    color: var(--lacivert);
+}
+
+.acil-satir-not {
+    font-family: var(--font-baslik);
+}
+
+.acil-zaman {
+    font-size: .85rem;
+    opacity: .8;
+}
+
+/* "Görüldü": krem çerçeveli küçük hap, satırın en sağında */
+.acil-goruldu {
+    margin-left: auto;
+    border: 1px solid var(--krem);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--krem);
+    padding: .3rem 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: .72rem;
+    font-weight: 600;
+    transition: background-color .4s, color .4s;
+}
+
+.acil-goruldu:hover {
+    background-color: var(--krem);
+    color: var(--mercan);
+}
+
 /* ===== ASİSTAN BAŞLATICI (sağ alttaki yuvarlak buton → /Asistan) =====
    İçinde mini monitör ve iki göz; gözler CSS animasyonuyla arada bir kırpar (JS yok). */
 .asistan-baslat {
@@ -1754,7 +1847,7 @@ a:focus-visible, button:focus-visible {
 
 /* ===== MOBİL (992px altı) ===== */
 @media (max-width: 991.98px) {
-    .ust-menu, .ic-sayfa {
+    .ust-menu, .ic-sayfa, .acil-satir {
         padding-left: 1.25rem;
         padding-right: 1.25rem;
     }

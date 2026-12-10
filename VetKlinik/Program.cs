@@ -66,6 +66,7 @@ builder.Services.AddScoped<EvcilHayvanService>();
 builder.Services.AddScoped<AsiService>();
 builder.Services.AddScoped<RandevuService>();
 builder.Services.AddScoped<RaporService>();
+builder.Services.AddScoped<AcilUyariService>();
 
 var app = builder.Build();
 

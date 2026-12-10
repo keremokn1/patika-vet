@@ -160,6 +160,42 @@ namespace VetKlinik.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.AcilUyari", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GorenKullaniciId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("Gorulme")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Not")
+                        .HasMaxLength(140)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Olusturma")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telefon")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GorenKullaniciId");
+
+                    b.ToTable("AcilUyarilar");
+                });
+
             modelBuilder.Entity("VetKlinik.Models.AsiKaydi", b =>
                 {
                     b.Property<int>("Id")
@@ -520,6 +556,16 @@ namespace VetKlinik.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.AcilUyari", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Kullanici", "GorenKullanici")
+                        .WithMany()
+                        .HasForeignKey("GorenKullaniciId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("GorenKullanici");
                 });
 
             modelBuilder.Entity("VetKlinik.Models.AsiKaydi", b =>
