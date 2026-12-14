@@ -1,5 +1,7 @@
 @* Hekim/Admin randevu tablosu. Index (iki tablo) ve Bugün sayfası aynı tabloyu kullanır.
-   Hekim sütunu sadece Admin'e gösterilir; hekim zaten kendi randevularını görüyor. *@
+   Hekim sütunu sadece Admin'e gösterilir; hekim zaten kendi randevularını görüyor.
+   Yönetim paneli (Views/Yonetim) de bu tabloyu kullandığı için iç partial tam yoluyla çağrılır;
+   sadece adıyla yazılsaydı Views/Yonetim klasöründe aranır ve bulunamazdı. *@
 @model List<Randevu>
 @{
     var admin = User.IsInRole("Admin");
@@ -33,7 +35,7 @@
                     @if (admin) { <td>@randevu.Veteriner?.AdSoyad</td> }
                     <td><partial name="_DurumRozeti" model="randevu" /></td>
                     <td class="text-end islem-linkleri">
-                        <partial name="_IslemButonlari" model="randevu" view-data="ViewData" />
+                        <partial name="~/Views/RandevuYonetim/_IslemButonlari.cshtml" model="randevu" view-data="ViewData" />
                     </td>
                 </tr>
             }

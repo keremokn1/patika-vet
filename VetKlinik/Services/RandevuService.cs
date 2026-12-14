@@ -238,6 +238,17 @@ namespace VetKlinik.Services
                 .ToListAsync();
         }
 
+        // Tüm randevular (en yeni tarih üstte). durum verilirse sadece o durumdakiler; null ise hepsi.
+        // ErisilebilirRandevular'dan başladığı için hekim çağırsa yine sadece kendi randevularını alır.
+        public async Task<List<Randevu>> TumRandevularAsync(string kullaniciId, string rol, RandevuDurumu? durum)
+        {
+            var sorgu = ErisilebilirRandevular(kullaniciId, rol);
+            if (durum != null)
+                sorgu = sorgu.Where(r => r.Durum == durum);
+
+            return await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync();
+        }
+
         // Onaylanmış, saati gelmiş ama henüz muayene notu girilmemiş randevular
         public async Task<List<Randevu>> NotBekleyenlerAsync(string kullaniciId, string rol)
         {

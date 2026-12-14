@@ -100,10 +100,13 @@ namespace VetKlinik.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Onay/red butonu hangi sayfadaysa oraya dönülsün ("Bugun" veya liste)
+        // Onay/red butonu hangi sayfadaysa oraya dönülsün: Bugün, Yönetim Paneli, Tüm Randevular veya bu liste
         private IActionResult Geri(string? donus)
         {
-            return donus == "Bugun" ? RedirectToAction(nameof(Bugun)) : RedirectToAction(nameof(Index));
+            if (donus == "Bugun") return RedirectToAction(nameof(Bugun));
+            if (donus == "Panel") return RedirectToAction("Index", "Yonetim");
+            if (donus == "TumRandevular") return RedirectToAction("Randevular", "Yonetim");
+            return RedirectToAction(nameof(Index));
         }
     }
 }

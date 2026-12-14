@@ -95,3 +95,62 @@ function saatleriYaz(hekimler, tarih) {
 function alanaNotYaz(metin) {
     $("#saatAlani").empty().append($('<p class="form-not"></p>').text(metin));
 }
+
+// ----- 09 / RAPORLAR: hizmet raporu -----
+// Tablo sunucuda çizilmez: /api/raporlar/hizmetler ucundan JSON gelir, satırları jQuery ile kurarız.
+// Grafik kütüphanesi yok; her değerin yanında, en büyük değere oranla genişliği ayarlanan bir CSS çubuğu var.
+$(function () {
+    var $alan = $("#hizmetRaporu");
+    if ($alan.length === 0) return;   // rapor sayfası değilse bir şey yapma
+
+    $.getJSON($alan.data("adres"))
+        .done(raporuYaz)
+        .fail(function () {
+            $alan.html('<p class="soluk">Rapor alınamadı, lütfen sayfayı yenileyin.</p>');
+        });
+});
+
+function raporuYaz(satirlar) {
+    var $alan = $("#hizmetRaporu").empty();
+    if (satirlar.length === 0) {
+        $alan.append('<p class="soluk">Henüz hizmet yok.</p>');
+        return;
+    }
+
+    // Çubukların %100'ü en büyük değer olsun (hepsi 0 ise 1 alıp sıfıra bölmeyi önlüyoruz)
+    var enCokRandevu = Math.max(1, Math.max.apply(null, satirlar.map(function (s) { return s.randevuSayisi; })));
+    var enCokCiro = Math.max(1, Math.max.apply(null, satirlar.map(function (s) { return s.tamamlananCiro; })));
+
+    var $govde = $("<tbody></tbody>");
+    var toplamRandevu = 0, toplamCiro = 0;
+    $.each(satirlar, function (i, s) {
+        $govde.append($("<tr></tr>")
+            .append($("<td></td>").text(s.hizmetAdi))   // .text(): ad HTML olarak yorumlanmasın
+            .append(cubukHucresi(s.randevuSayisi, enCokRandevu, s.randevuSayisi))
+            .append(cubukHucresi(s.tamamlananCiro, enCokCiro, paraYaz(s.tamamlananCiro))));
+        toplamRandevu += s.randevuSayisi;
+        toplamCiro += s.tamamlananCiro;
+    });
+
+    $("<table class=\"table tablo-koyu rapor-tablosu align-middle\"></table>")
+        .append("<thead><tr><th>Hizmet</th><th>Randevu sayısı</th><th>Tamamlanan Ciro</th></tr></thead>")
+        .append($govde)
+        .append($("<tfoot></tfoot>").append($("<tr></tr>")
+            .append("<td>Toplam</td>")
+            .append($("<td></td>").text(toplamRandevu))
+            .append($("<td></td>").text(paraYaz(toplamCiro)))))
+        .appendTo($("<div class=\"table-responsive\"></div>").appendTo($alan));
+}
+
+// Değerin yanında yatay çubuk: genişlik = değer / en büyük değer (yüzde)
+function cubukHucresi(deger, enBuyuk, yazi) {
+    var yuzde = Math.round(deger / enBuyuk * 100);
+    var $cubuk = $('<span class="rapor-cubuk"><span></span></span>');
+    $cubuk.children().css("width", yuzde + "%");
+    return $("<td></td>").append($cubuk).append($('<span class="rapor-deger"></span>').text(yazi));
+}
+
+// 12450.5 → "12.450,50 ₺" (Türkçe binlik ve kuruş ayracı)
+function paraYaz(sayi) {
+    return sayi.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+}

@@ -1,0 +1,27 @@
+@* 09 / RAPORLAR (Admin): hizmet türüne göre randevu sayısı ve tamamlanan ciro.
+   Tablo sunucuda değil tarayıcıda dolar: site.js, data-adres'teki API ucunu $.getJSON ile çağırır
+   (ödevdeki "REST API ile veritabanı iletişimi" şartı). Grafik kütüphanesi yok; çubuklar CSS genişliğiyle çizilir. *@
+@{
+    ViewData["Title"] = "Raporlar";
+    ViewData["YonetimMenu"] = "Raporlar";
+}
+
+@* g-4 mobilde: g-5'in kenar payı (-1.5rem) mobil sayfa boşluğundan (1.25rem) büyük, yatay taşma yapıyordu *@
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-3">
+        <partial name="_YonetimMenusu" />
+    </div>
+
+    <div class="col-lg-9">
+        <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "09", Etiket = "Raporlar", Baslik = "Hizmet raporu." }' />
+
+        <p class="sayfa-aciklama">
+            Reddedilen ve iptal edilen randevular sayılmaz. Ciroya sadece tamamlanan (muayenesi yapılmış) randevular girer;
+            onaylı ama saati gelmemiş randevunun ücreti henüz alınmadı.
+        </p>
+
+        <div id="hizmetRaporu" data-adres="/api/raporlar/hizmetler">
+            <p class="soluk">Rapor yükleniyor…</p>
+        </div>
+    </div>
+</div>

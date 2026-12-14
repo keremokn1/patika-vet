@@ -65,7 +65,11 @@
                             <li class="nav-item dropdown">
                                 <button type="button" class="nav-link btn-metin etiket dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
                                 <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Yonetim" asp-action="Index">Yönetim Paneli</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-controller="RandevuYonetim" asp-action="Index">Randevu Onayları</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Yonetim" asp-action="Randevular">Tüm Randevular</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Yonetim" asp-action="Raporlar">Raporlar</a></li>
                                     <li><a class="dropdown-item" asp-controller="AcilUyari" asp-action="Index">Acil Uyarılar</a></li>
                                     <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Hekimler</a></li>

@@ -1,0 +1,57 @@
+@* 08 / YÖNETİM PANELİ (Admin): solda yönetim menüsü, sağda 4 istatistik kartı ve onay bekleyen randevular. *@
+@model YonetimPaneliViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    ViewData["YonetimMenu"] = "Panel";
+    ViewData["Donus"] = "Panel";   // tablodaki Onayla/Reddet işleminden sonra bu sayfaya dönülsün
+}
+
+@* g-4 mobilde: g-5'in kenar payı (-1.5rem) mobil sayfa boşluğundan (1.25rem) büyük, yatay taşma yapıyordu *@
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-3">
+        <partial name="_YonetimMenusu" />
+    </div>
+
+    <div class="col-lg-9">
+        <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "08", Etiket = "Yönetim paneli", Baslik = "Bugün klinikte." }' />
+
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-xl-3">
+                <a class="cam-kart istatistik-kart" asp-controller="RandevuYonetim" asp-action="Index">
+                    <span class="istatistik-sayi lime">@Model.BekleyenSayisi</span>
+                    <span class="etiket">Bekleyen randevu</span>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="cam-kart istatistik-kart">
+                    <span class="istatistik-sayi">@Model.BugunkuSayisi</span>
+                    <span class="etiket">Bugün</span>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="cam-kart istatistik-kart" asp-controller="Veteriner" asp-action="Index">
+                    <span class="istatistik-sayi">@Model.HekimSayisi</span>
+                    <span class="etiket">Hekim</span>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="cam-kart istatistik-kart" asp-action="Raporlar">
+                    @* "N0": binlik ayraçlı, kuruşsuz (12.450 ₺); kartta yer dar *@
+                    <span class="istatistik-sayi">@Model.BuAyTamamlananCiro.ToString("N0") ₺</span>
+                    <span class="etiket">Bu ay tamamlanan ciro</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="etiket soluk">Onay bekleyen randevular</div>
+        <span class="kisa-cizgi"></span>
+        @if (Model.Bekleyenler.Count == 0)
+        {
+            <p class="soluk">Onay bekleyen randevu yok.</p>
+        }
+        else
+        {
+            <partial name="~/Views/RandevuYonetim/_RandevuTablosu.cshtml" model="Model.Bekleyenler" />
+        }
+    </div>
+</div>

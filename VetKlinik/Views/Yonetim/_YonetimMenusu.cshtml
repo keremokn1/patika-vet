@@ -1,0 +1,19 @@
+@* Yönetim sayfalarının solundaki dikey menü (tasarımdaki .dikey-liste: solda ince çizgi, alt alta büyük harf linkler).
+   Sayfa ViewData["YonetimMenu"] ile hangi linkin seçili görüneceğini söyler: "Panel", "Randevular", "Raporlar". *@
+@{
+    var secili = ViewData["YonetimMenu"] as string;
+    string Aktif(string ad) => secili == ad ? "aktif" : "";
+}
+
+<nav class="yonetim-menu etiket" aria-label="Yönetim menüsü">
+    <a class="@Aktif("Panel")" asp-controller="Yonetim" asp-action="Index">Panel</a>
+    <a class="@Aktif("Randevular")" asp-controller="Yonetim" asp-action="Randevular">Tüm randevular</a>
+    <a class="@Aktif("Raporlar")" asp-controller="Yonetim" asp-action="Raporlar">Raporlar</a>
+    <a asp-controller="AcilUyari" asp-action="Index">Acil uyarılar</a>
+    <span class="yonetim-menu-ayrac"></span>
+    <a asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+    <a asp-controller="Veteriner" asp-action="Index">Hekimler</a>
+    <a asp-controller="EvcilHayvan" asp-action="Index">Tüm hayvanlar</a>
+    <a asp-controller="AsiKaydi" asp-action="Index">Aşı kayıtları</a>
+    <a asp-controller="Klinik" asp-action="Edit">Klinik bilgileri</a>
+</nav>

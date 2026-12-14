@@ -1275,6 +1275,142 @@ a:focus-visible, button:focus-visible {
     color: var(--kiremit);
 }
 
+/* ===== YÖNETİM PANELİ (08) ve RAPORLAR (09) ===== */
+/* Sol dikey menü: solda ince çizgi, alt alta büyük harf linkler; seçili link lime ve çizgide kısa lime parça */
+.yonetim-menu {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    border-left: 1px solid var(--cizgi);
+    padding-left: 1.25rem;
+    position: sticky;
+    top: calc(2rem + var(--serit-yuksekligi, 0px));   /* acil şerit açıksa onun altında dursun */
+}
+
+.yonetim-menu a {
+    position: relative;
+    color: var(--soluk);
+    text-decoration: none;
+    transition: color .4s;
+}
+
+.yonetim-menu a:hover {
+    color: var(--krem);
+}
+
+.yonetim-menu a.aktif {
+    color: var(--lime);
+}
+
+.yonetim-menu a.aktif::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.25rem - 1px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--lime);
+}
+
+.yonetim-menu-ayrac {
+    display: block;
+    width: 24px;
+    height: 1px;
+    background-color: var(--cizgi);
+}
+
+/* İstatistik kartı: büyük serif rakam + altında büyük harf etiket. Link olanlar hover'da hafif aydınlanır. */
+.istatistik-kart {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    height: 100%;
+    color: var(--krem);
+    text-decoration: none;
+    transition: border-color .4s;
+}
+
+a.istatistik-kart:hover {
+    color: var(--krem);
+    border-color: rgba(255, 255, 255, .4);
+}
+
+.istatistik-sayi {
+    font-family: var(--font-baslik);
+    font-weight: 700;
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.istatistik-kart .etiket {
+    color: var(--soluk);
+}
+
+/* Durum filtresi: çerçeveli küçük haplar, seçili olan lime dolu */
+.filtre-haplari {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+.filtre-haplari a {
+    border: 1px solid var(--cizgi);
+    border-radius: 999px;
+    padding: .35rem 1rem;
+    color: var(--krem);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: .68rem;
+    font-weight: 600;
+    transition: border-color .4s;
+}
+
+.filtre-haplari a:hover {
+    border-color: var(--krem);
+}
+
+.filtre-haplari a.aktif {
+    background-color: var(--lime);
+    border-color: var(--lime);
+    color: var(--lacivert);
+}
+
+/* Rapor: değerin solunda yatay çubuk. Genişliği site.js, en büyük değere oranla yüzde olarak verir. */
+.rapor-cubuk {
+    display: inline-block;
+    vertical-align: middle;
+    width: 45%;
+    max-width: 180px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, .08);
+    margin-right: .9rem;
+    overflow: hidden;
+}
+
+.rapor-cubuk > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--krem);
+}
+
+.rapor-deger {
+    white-space: nowrap;
+}
+
+/* Toplam satırı: üstte çizgi, büyük harf */
+.rapor-tablosu tfoot td {
+    border-top: 1px solid var(--krem);
+    border-bottom: 0;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    font-weight: 600;
+}
+
 /* ===== DURUM ROZETLERİ ===== */
 .rozet {
     display: inline-flex;
@@ -1850,6 +1986,21 @@ a:focus-visible, button:focus-visible {
     .ust-menu, .ic-sayfa, .acil-satir {
         padding-left: 1.25rem;
         padding-right: 1.25rem;
+    }
+
+    /* Yönetim menüsü mobilde yatay haplar gibi sarar; dikey çizgi ve yapışkanlık kalkar */
+    .yonetim-menu {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: .6rem 1.2rem;
+        border-left: 0;
+        padding-left: 0;
+    }
+
+    .yonetim-menu a.aktif::before,
+    .yonetim-menu-ayrac {
+        display: none;
     }
 
     /* Aşı takvimi: tarih ve durum adın altına iner */

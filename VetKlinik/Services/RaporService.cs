@@ -1,8 +1,9 @@
-// Yönetim raporları. Şimdilik "hizmet türüne göre randevu sayısı ve ciro"; Adım 12'deki rapor sayfası da bunu kullanacak.
+// Yönetim raporları: hizmet türüne göre randevu sayısı ve ciro (09 / RAPORLAR, API) ve yönetim panelinin istatistik kartları.
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Dtos;
 using VetKlinik.Models;
+using VetKlinik.ViewModels;
 
 namespace VetKlinik.Services
 {
@@ -41,6 +42,38 @@ namespace VetKlinik.Services
                 })
                 .OrderByDescending(d => d.RandevuSayisi)
                 .ToList();
+        }
+
+        // 08 / YÖNETİM PANELİ'nin 4 kartı. Bekleyen randevu tablosunu controller RandevuService'ten ayrıca doldurur.
+        public async Task<YonetimPaneliViewModel> PanelOzetiAsync()
+        {
+            var bugun = DateTime.Today;
+            var yarin = bugun.AddDays(1);
+
+            var model = new YonetimPaneliViewModel
+            {
+                BekleyenSayisi = await _db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor),
+                // "Bugünkü randevu" sayısına reddedilen ve iptal edilenler girmez; o saatlerde kimse gelmeyecek
+                BugunkuSayisi = await _db.Randevular.CountAsync(r => r.Baslangic >= bugun && r.Baslangic < yarin
+                    && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi),
+                HekimSayisi = await _db.Veterinerler.CountAsync(),
+                BuAyTamamlananCiro = await BuAyTamamlananCiroAsync()
+            };
+            return model;
+        }
+
+        // Rapor sayfasıyla aynı kural: ciroya sadece "Tamamlandı" randevular girer.
+        private async Task<decimal> BuAyTamamlananCiroAsync()
+        {
+            var ayBasi = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            var sonrakiAyBasi = ayBasi.AddMonths(1);
+
+            // SQLite decimal toplayamadığı için (bkz. HizmetRaporuAsync) ücretleri listeye alıp C#'ta topluyoruz
+            var ucretler = await _db.Randevular
+                .Where(r => r.Durum == RandevuDurumu.Tamamlandi && r.Baslangic >= ayBasi && r.Baslangic < sonrakiAyBasi)
+                .Select(r => r.Ucret)
+                .ToListAsync();
+            return ucretler.Sum();
         }
     }
 }

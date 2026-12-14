@@ -1,0 +1,49 @@
+@* Admin için bütün randevular. Üstteki haplar duruma göre filtreler (?durum=Onaylandi); "Tümü" filtreyi kaldırır.
+   Filtre link olduğu için JavaScript gerekmez ve filtreli adres paylaşılabilir. *@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Tüm Randevular";
+    ViewData["YonetimMenu"] = "Randevular";
+    ViewData["Donus"] = "TumRandevular";
+    var secili = ViewBag.SeciliDurum as RandevuDurumu?;
+
+    // Hap yazıları: enum adı yerine Türkçe metin (Onaylandi → Onaylandı)
+    var durumlar = new Dictionary<RandevuDurumu, string>
+    {
+        { RandevuDurumu.Bekliyor, "Bekliyor" },
+        { RandevuDurumu.Onaylandi, "Onaylandı" },
+        { RandevuDurumu.Tamamlandi, "Tamamlandı" },
+        { RandevuDurumu.Reddedildi, "Reddedildi" },
+        { RandevuDurumu.IptalEdildi, "İptal edildi" }
+    };
+}
+
+@* g-4 mobilde: g-5'in kenar payı (-1.5rem) mobil sayfa boşluğundan (1.25rem) büyük, yatay taşma yapıyordu *@
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-3">
+        <partial name="_YonetimMenusu" />
+    </div>
+
+    <div class="col-lg-9">
+        <partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "08", Etiket = "Yönetim · Randevular", Baslik = "Tüm randevular." }' />
+
+        <nav class="filtre-haplari" aria-label="Duruma göre filtrele">
+            <a class="@(secili == null ? "aktif" : "")" asp-action="Randevular">Tümü</a>
+            @foreach (var durum in durumlar)
+            {
+                <a class="@(secili == durum.Key ? "aktif" : "")" asp-action="Randevular" asp-route-durum="@durum.Key">@durum.Value</a>
+            }
+        </nav>
+
+        <p class="soluk">@Model.Count randevu</p>
+
+        @if (Model.Count == 0)
+        {
+            <p class="soluk">Bu durumda randevu yok.</p>
+        }
+        else
+        {
+            <partial name="~/Views/RandevuYonetim/_RandevuTablosu.cshtml" model="Model" />
+        }
+    </div>
+</div>
