@@ -22,6 +22,11 @@
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" /><path d="M3 10.5V3.8C3 3.3 3.3 3 3.8 3h6.7" /></svg>
             </button>
         </div>
+        @* MCP köprüsü: aynı işleri (aşı takvimi, boş saatler, randevu) kendi yapay zekâ asistanına da yaptırabilirsin *@
+        <p class="mcp-not sirali">
+            Patika'yı Claude Desktop gibi kendi asistanına da bağlayabilirsin →
+            <a asp-controller="Hesap" asp-action="Profil" asp-fragment="mcp-anahtarim">Profil › MCP Anahtarım</a>
+        </p>
     </div>
 </section>
 

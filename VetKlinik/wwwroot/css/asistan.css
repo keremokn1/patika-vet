@@ -142,6 +142,10 @@ a.hap{text-decoration:none;display:inline-block}
 .eposta button{border:0;background:none;cursor:pointer;padding:.2rem;display:grid;place-items:center;color:var(--soluk)}
 .eposta svg{width:16px;height:16px}
 
+/* MCP köprü notu: e-posta kutusunun altında küçük, sakin bir satır */
+.mcp-not{margin-top:1.1rem;font-size:.85rem;color:var(--soluk);max-width:30rem}
+.mcp-not a{color:var(--murekkep);text-decoration:underline;text-underline-offset:3px}
+
 /* ===== KÖŞE KONTROLLERİ ===== */
 .daire-buton{
   position:absolute;z-index:5;left:3.4vw;bottom:2.4rem;

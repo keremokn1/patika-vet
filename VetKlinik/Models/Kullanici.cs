@@ -13,7 +13,7 @@ namespace VetKlinik.Models
         public string AdSoyad { get; set; } = string.Empty;
 
         // Yapay zekâ asistanının (MCP) bu kullanıcı adına bağlanması için kişisel anahtar.
-        // Kullanıcı profilinden oluşturana kadar boştur.
+        // Kullanıcı profilinden oluşturana kadar boştur. Anahtarın kendisi değil, SHA-256 özeti (64 karakter) saklanır.
         [StringLength(64)]
         [Display(Name = "MCP Anahtarı")]
         public string? McpAnahtari { get; set; }

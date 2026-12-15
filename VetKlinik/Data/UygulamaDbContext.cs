@@ -50,6 +50,12 @@ namespace VetKlinik.Data
                 .WithMany(v => v.Randevular)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // MCP anahtarıyla kullanıcı aranır (McpAnahtarMiddleware): iki kişi aynı anahtara sahip olamasın,
+            // arama da hızlı olsun. Anahtarı olmayanlar (NULL) birden fazla olabilir; SQLite benzersizlikte NULL'ları saymaz.
+            builder.Entity<Kullanici>()
+                .HasIndex(k => k.McpAnahtari)
+                .IsUnique();
+
             // Uyarıyı gören kullanıcı silinirse uyarı kaydı silinmesin, sadece "kim gördü" bilgisi boşalsın
             builder.Entity<AcilUyari>()
                 .HasOne(u => u.GorenKullanici)

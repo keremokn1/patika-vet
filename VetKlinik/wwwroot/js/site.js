@@ -154,3 +154,15 @@ function cubukHucresi(deger, enBuyuk, yazi) {
 function paraYaz(sayi) {
     return sayi.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
 }
+
+// ----- 07 / PROFİL: "Kopyala" butonları -----
+// data-hedef ile gösterilen alanın içeriğini panoya kopyalar; buton 1.5 sn "Kopyalandı ✓" yazar.
+$(document).on("click", ".kopyala-btn", function () {
+    var $buton = $(this);
+    var metin = $($buton.data("hedef")).val();
+
+    navigator.clipboard.writeText(metin).then(function () {
+        $buton.text("Kopyalandı ✓");
+        setTimeout(function () { $buton.text("Kopyala"); }, 1500);
+    });
+});

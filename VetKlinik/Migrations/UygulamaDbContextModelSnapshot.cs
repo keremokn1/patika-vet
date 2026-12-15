@@ -387,6 +387,9 @@ namespace VetKlinik.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("McpAnahtari")
+                        .IsUnique();
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 

@@ -1,5 +1,6 @@
 // Evcil hayvanlarla ilgili iş kuralları: listeleme, sahiplik kontrolü, ekleme/güncelleme/silme ve fotoğraf kaydetme.
 // Sahiplik kontrolü burada olduğu için MVC, API ve MCP aynı korumayı kullanır.
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -28,6 +29,17 @@ namespace VetKlinik.Services
                 .Where(h => h.SahipId == kullaniciId)
                 .OrderBy(h => h.Ad)
                 .ToListAsync();
+        }
+
+        // MCP araçları için: yapay zekâ hayvanı id ile değil adıyla söyler ("Pamuk'un aşıları").
+        // Sadece bu kullanıcının hayvanları arasında aranır (sahiplik kontrolü), başkasının "Pamuk"u bulunmaz.
+        // Büyük/küçük harf Türkçe kurala göre önemsiz: "pamuk", "PAMUK", "Işık"/"ışık" eşleşir. Bulamazsa null.
+        public async Task<EvcilHayvan?> KullanicininHayvaniAdlaAsync(string kullaniciId, string ad)
+        {
+            var hayvanlar = await KullanicininHayvanlariAsync(kullaniciId);
+            var turkce = new CultureInfo("tr-TR");
+            return hayvanlar.FirstOrDefault(h =>
+                string.Compare(h.Ad.Trim(), ad.Trim(), turkce, CompareOptions.IgnoreCase) == 0);
         }
 
         // Admin için bütün hayvanlar, sahipleriyle birlikte

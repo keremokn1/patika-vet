@@ -266,6 +266,15 @@ a:focus-visible, button:focus-visible {
     padding: .5rem 1rem;
 }
 
+/* Kullanıcı adı profil linki: menüdeki soluk rengi korur, üstüne gelince lime olur */
+.ust-menu .kullanici-link {
+    color: inherit;
+}
+
+.ust-menu .kullanici-link:hover {
+    color: var(--lime);
+}
+
 .ust-menu .navbar-toggler {
     border-color: var(--cizgi);
 }
@@ -1114,6 +1123,39 @@ a:focus-visible, button:focus-visible {
 
 .bilgi-listesi dd {
     margin: 0;
+}
+
+/* Profil > MCP Anahtarım: "anahtar bir kez gösterilir" uyarısı (solda mercan nokta, ince çerçeve) */
+.mcp-uyari {
+    position: relative;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: .8rem 1rem .8rem 2.2rem;
+    font-size: .92rem;
+}
+
+.mcp-uyari::before {
+    content: "";
+    position: absolute;
+    left: 1rem;
+    top: 1.25rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--mercan);
+}
+
+/* Claude Desktop ayar kutusu: JSON'da "--header" gibi çift tire Jost'ta uzun tireye benziyor, sabit genişlikli yazı tipi kullanılır */
+.kod-kutusu {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .85rem;
+}
+
+/* "Kopyala" butonu: alanın sağ altında küçük lime yazı */
+.kopyala-btn {
+    display: block;
+    margin: .4rem 0 0 auto;
+    color: var(--lime);
 }
 
 /* Herkese açık hizmet kartları */

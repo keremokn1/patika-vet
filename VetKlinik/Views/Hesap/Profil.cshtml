@@ -1,0 +1,86 @@
+@* 07 / PROFİL: solda hesap bilgileri, sağda "MCP Anahtarım" (yapay zekâ asistanını Patika'ya bağlamak için kişisel anahtar).
+   Anahtar oluşturma/yenileme POST + AntiForgeryToken ile yapılır (HesapController.McpAnahtariOlustur). *@
+@model Kullanici
+@{
+    ViewData["Title"] = "Profil";
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+    var anahtarVar = !string.IsNullOrEmpty(Model.McpAnahtari);
+
+    // Veritabanında sadece anahtarın özeti var; anahtarın kendisi yalnızca oluşturulduğu an TempData ile gelir.
+    // Sayfa yenilenince TempData boşalır ve anahtar bir daha gösterilmez.
+    var yeniAnahtar = TempData["YeniMcpAnahtari"] as string;
+
+    // Claude Desktop ayar dosyasına (claude_desktop_config.json) yapıştırılacak hazır metin.
+    // mcp-remote: Claude Desktop'ı HTTP üzerinden çalışan bir MCP sunucusuna bağlayan küçük köprü (npx ile çalışır).
+    var claudeAyari = "{\n  \"mcpServers\": {\n    \"patika-vet\": {\n      \"command\": \"npx\",\n      \"args\": [\"mcp-remote\", \""
+        + mcpAdresi + "\", \"--header\", \"Authorization: Bearer " + yeniAnahtar + "\"]\n    }\n  }\n}";
+}
+
+<partial name="_SayfaBasligi" model='new SayfaBasligiModel { Numara = "07", Etiket = "Profil", Baslik = "Profilim." }' />
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-5">
+        <div class="cam-kart">
+            <div class="etiket soluk">Hesap</div>
+            <span class="kisa-cizgi"></span>
+            <dl class="bilgi-listesi">
+                <dt>Ad Soyad</dt>
+                <dd>@Model.AdSoyad</dd>
+                <dt>E-posta</dt>
+                <dd>@Model.Email</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="cam-kart form-koyu" id="mcp-anahtarim">
+            <div class="etiket soluk">MCP Anahtarım</div>
+            <span class="kisa-cizgi"></span>
+            <p>
+                Claude Desktop gibi bir yapay zekâ asistanını Patika'ya bağlarsan, ona "Pamuk'un aşıları ne zaman?" ya da
+                "Yarın 10:00'a randevu al" diyebilirsin. Asistan bu anahtarla <strong>senin adına</strong> bağlanır ve sadece senin verini görür.
+                Anahtarını kimseyle paylaşma; ele geçtiğini düşünürsen yenile, eskisi hemen geçersiz olur.
+            </p>
+
+            @if (yeniAnahtar != null)
+            {
+                <p class="mcp-uyari">Anahtarını şimdi kopyala: güvenlik için sadece bir kez gösteriliyor. Sayfadan çıkınca bir daha göremezsin; kaybedersen yenilemen gerekir.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="mcp-adres">Sunucu adresi (Streamable HTTP)</label>
+                    <input class="form-control" id="mcp-adres" value="@mcpAdresi" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="mcp-anahtar">Başlık: Authorization: Bearer …</label>
+                    <input class="form-control" id="mcp-anahtar" value="@yeniAnahtar" readonly />
+                    <button type="button" class="btn-metin etiket kopyala-btn" data-hedef="#mcp-anahtar">Kopyala</button>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="mcp-claude">Claude Desktop ayarı (claude_desktop_config.json)</label>
+                    <textarea class="form-control kod-kutusu" id="mcp-claude" rows="9" readonly spellcheck="false">@claudeAyari</textarea>
+                    <button type="button" class="btn-metin etiket kopyala-btn" data-hedef="#mcp-claude">Kopyala</button>
+                </div>
+            }
+            else if (anahtarVar)
+            {
+                <div class="mb-3">
+                    <label class="form-label" for="mcp-adres">Sunucu adresi (Streamable HTTP)</label>
+                    <input class="form-control" id="mcp-adres" value="@mcpAdresi" readonly />
+                </div>
+                <p class="soluk">
+                    Bir anahtarın var. Güvenlik için anahtarın kendisini saklamıyoruz, sadece özetini tutuyoruz;
+                    bu yüzden tekrar gösteremeyiz. Kaybettiysen yenile.
+                </p>
+            }
+            else
+            {
+                <p class="soluk">Henüz bir anahtarın yok.</p>
+            }
+
+            <form asp-action="McpAnahtariOlustur" method="post">
+                <button type="submit" class="btn-lime">
+                    @(anahtarVar ? "Anahtarı yenile" : "Anahtar oluştur") <span class="ok">→</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

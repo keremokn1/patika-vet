@@ -81,8 +81,9 @@
                         }
                         @if (girisYapti)
                         {
+                            @* Kullanıcı adı profil sayfasına gider (07 / PROFİL: hesap bilgileri + MCP anahtarı) *@
                             <li class="nav-item kullanici-adi">
-                                @gorunenAd
+                                <a asp-controller="Hesap" asp-action="Profil" class="kullanici-link">@gorunenAd</a>
                                 @if (User.IsInRole("Admin")) { <span class="lime">· Admin</span> }
                                 else if (User.IsInRole("Veteriner")) { <span class="lime">· Veteriner</span> }
                             </li>

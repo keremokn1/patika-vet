@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Models;
+using VetKlinik.Services;
 using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers
@@ -105,6 +106,41 @@ namespace VetKlinik.Controllers
             await _girisYoneticisi.SignOutAsync();
             TempData["Mesaj"] = "Çıkış yaptın. Yine bekleriz!";
             return RedirectToAction("Index", "Home");
+        }
+
+        // GET: /Hesap/Profil  → 07 / PROFİL: hesap bilgileri ve MCP Anahtarım bölümü
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Profil()
+        {
+            var kullanici = await _kullaniciYoneticisi.GetUserAsync(User);
+            if (kullanici == null) return NotFound();
+            return View(kullanici);
+        }
+
+        // POST: /Hesap/McpAnahtariOlustur  → yeni anahtar üretir. Önceden anahtar varsa onun yerine geçer,
+        // yani eski anahtarla bağlanan asistanlar artık giremez (anahtar başkasının eline geçerse "Yenile" yeter).
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpAnahtariOlustur()
+        {
+            var kullanici = await _kullaniciYoneticisi.GetUserAsync(User);
+            if (kullanici == null) return NotFound();
+
+            var ilkAnahtar = string.IsNullOrEmpty(kullanici.McpAnahtari);
+
+            // Veritabanına sadece özet yazılır. Anahtarın kendisini kullanıcı yalnızca şimdi, bir kez görür
+            // (GitHub token'ları gibi): TempData bir sonraki sayfada okununca silinir.
+            var anahtar = McpAnahtarYardimcisi.YeniAnahtarUret();
+            kullanici.McpAnahtari = McpAnahtarYardimcisi.Ozetle(anahtar);
+            await _kullaniciYoneticisi.UpdateAsync(kullanici);
+
+            TempData["YeniMcpAnahtari"] = anahtar;
+            TempData["Mesaj"] = ilkAnahtar
+                ? "MCP anahtarın oluşturuldu."
+                : "Yeni MCP anahtarın oluşturuldu. Eski anahtar artık çalışmaz.";
+            return RedirectToAction(nameof(Profil));
         }
 
         // Giriş yapmış ama yetkisi olmayan bir sayfaya girmeye çalışan kullanıcı buraya gelir

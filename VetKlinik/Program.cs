@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -68,6 +69,14 @@ builder.Services.AddScoped<RandevuService>();
 builder.Services.AddScoped<RaporService>();
 builder.Services.AddScoped<AcilUyariService>();
 
+// MCP sunucusu: yapay zekâ asistanları (Claude Desktop, MCP Inspector) /mcp adresinden KlinikAraclari'ndaki araçları çağırır.
+// Stateless: her istek kendi başına; sunucu oturum tutmaz, anahtar her istekte başlıkta gelir.
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<KlinikAraclari>();
+// Araçlar, isteği yapan kullanıcıyı (middleware'in koyduğu) HttpContext üzerinden okur
+builder.Services.AddHttpContextAccessor();
+
 var app = builder.Build();
 
 // Uygulama açılırken veritabanını güncelle ve başlangıç verilerini (roller, admin, hizmetler...) ekle
@@ -100,12 +109,17 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// /mcp istekleri için çerez yerine "Authorization: Bearer <MCP anahtarı>" kontrolü (Mcp/McpAnahtarMiddleware.cs)
+app.UseMiddleware<McpAnahtarMiddleware>();
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp");
 
 
 app.Run();
