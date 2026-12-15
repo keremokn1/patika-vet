@@ -50,7 +50,11 @@ dotnet run
 |---|---|---|
 | Admin | `b251210354@sakarya.edu.tr` | `sau` |
 | Veteriner | `ayse.demir@patikavet.com` (ayrıca `mehmet.kaya@`, `emre.arslan@`) | `sau` |
+| Üye (örnek) | `zeynep@ornek.com` — hayvanları: Pamuk (kedi), Limon (muhabbet kuşu) | `sau` |
+| Üye (örnek) | `can@ornek.com` — hayvanları: Karamel, Zeytin (köpek) | `sau` |
 | Üye | Kayıt sayfasından yeni hesap açılır (otomatik `Uye` rolü alır) | — |
+
+Örnek üyeler, hayvanlar, aşılar (geçmiş / yaklaşan / gecikmiş) ve randevular (tamamlanmış, onay bekleyen, onaylı, reddedilmiş, iptal) `Data/OrnekVeriler.cs` ile eklenir. Tarihler veritabanının oluşturulduğu güne göre hesaplanır; temiz ve güncel örnek veri için uygulamayı durdurup `vetklinik.db` dosyalarını silmek ve yeniden `dotnet run` yapmak yeterlidir.
 
 `sau` şifresi çalışsın diye Identity şifre kuralları `Program.cs` içinde gevşetilmiştir (en az 3 karakter, rakam/büyük harf/özel karakter zorunlu değil).
 

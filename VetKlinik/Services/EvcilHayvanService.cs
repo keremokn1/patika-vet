@@ -135,9 +135,11 @@ namespace VetKlinik.Services
             return "/uploads/" + dosyaAdi;   // veritabanına tarayıcıda kullanılacak yol yazılır
         }
 
+        // Sadece kullanıcıların yüklediği /uploads/ dosyaları silinir. Örnek hayvanlar sitenin kendi /img/
+        // fotoğraflarını kullanıyor; onlar silinirse ana sayfa da bozulurdu.
         private void FotografSil(string? yol)
         {
-            if (string.IsNullOrEmpty(yol)) return;
+            if (string.IsNullOrEmpty(yol) || !yol.StartsWith("/uploads/")) return;
             var tamYol = Path.Combine(_ortam.WebRootPath, yol.TrimStart('/'));
             if (File.Exists(tamYol)) File.Delete(tamYol);
         }

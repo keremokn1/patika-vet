@@ -1,5 +1,6 @@
-// Uygulama ilk açıldığında gereken başlangıç verilerini oluşturur:
+﻿// Uygulama ilk açıldığında gereken başlangıç verilerini oluşturur:
 // roller, admin hesabı, klinik bilgisi, örnek hizmetler ve örnek veterinerler.
+// Sunumda denemek için örnek üyeler/hayvanlar/randevular ayrı dosyada: Data/OrnekVeriler.cs
 // Her metot önce "zaten var mı?" diye bakar; böylece uygulama her açıldığında tekrar eklemez.
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +31,7 @@ namespace VetKlinik.Data
             await KlinigiOlusturAsync(db);
             await HizmetleriOlusturAsync(db);
             await VeterinerleriOlusturAsync(db, kullaniciYoneticisi);
+            await OrnekVeriler.OlusturAsync(db, kullaniciYoneticisi);
         }
 
         private static async Task RolleriOlusturAsync(RoleManager<IdentityRole> rolYoneticisi)
@@ -61,7 +63,8 @@ namespace VetKlinik.Data
         }
 
         // Hesap yoksa oluşturur ve role ekler; varsa mevcut hesabı döndürür.
-        private static async Task<Kullanici> HesapOlusturAsync(UserManager<Kullanici> kullaniciYoneticisi,
+        // internal: OrnekVeriler de örnek üyeleri bununla açıyor (aynı projenin içinden erişilebilir).
+        internal static async Task<Kullanici> HesapOlusturAsync(UserManager<Kullanici> kullaniciYoneticisi,
             string email, string adSoyad, string rol)
         {
             var kullanici = await kullaniciYoneticisi.FindByEmailAsync(email);
