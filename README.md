@@ -187,8 +187,6 @@ Adres: `/mcp` (Streamable HTTP, stateless). Her kullanıcı **Profil › MCP Ana
 
 **Test (MCP Inspector):** `npx @modelcontextprotocol/inspector` → Transport: *Streamable HTTP* → URL: `http://localhost:5107/mcp` → Header: `Authorization: Bearer <anahtar>` → Connect → Tools → List Tools.
 
-![MCP Inspector](docs/ekran/mcp-inspector.png)
-
 ## Tasarım İlhamı
 
 Ana sayfanın düzeni ve görsel hissi, Dribbble'daki "Tenderline Vet" konseptinden (Juan Pablo Devis) esinlenmiştir. Yalnızca düzen ve his alınmıştır; marka adı, metinler ve Patika asistan karakteri bu projeye aittir.
