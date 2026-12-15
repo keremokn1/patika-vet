@@ -73,6 +73,43 @@ html {
     font-size: 16px;
 }
 
+/* Lenis (yumuşak kaydırma) açıkken gereken iki kural: sayfa yüksekliği otomatik kalsın,
+   iç kaydırmalı kutular (data-lenis-prevent) kendi içinde kaysın */
+html.lenis, html.lenis body {
+    height: auto;
+}
+
+.lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+/* Sayfa geçişi: link'e tıklayınca eski sayfa solarak kaybolur, yenisi hafifçe aşağıdan gelir.
+   JavaScript gerekmez; desteklemeyen tarayıcıda normal geçiş olur. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: sayfa-cikis .25s ease-in both;
+}
+
+::view-transition-new(root) {
+    animation: sayfa-giris .35s ease-out both;
+}
+
+@keyframes sayfa-cikis {
+    to { opacity: 0; }
+}
+
+@keyframes sayfa-giris {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+/* "Hareketi azalt" ayarı açık olan kullanıcıda sayfa geçişi de olmasın */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
 body {
     background-color: var(--lacivert);
     color: var(--krem);
