@@ -289,9 +289,13 @@
       '<div class="haplar"><a class="hap hap-koyu" href="/EvcilHayvan/Create">Dostumu ekle</a>' + BASA_DON_HAPI + '</div>', konu);
   }
 
-  // "2026-12-12T00:00:00" → "12 Aralık"
+  // "2026-12-12T00:00:00" → "12 Aralık"; başka bir yıldaysa yıl da yazılır → "15 Aralık 2027"
+  // (yıl olmazsa gelecek yılın 15 Aralık'ı bugünün tarihiyle karışıyordu)
   function tarihYaz(tarih) {
-    return new Date(tarih).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+    const t = new Date(tarih);
+    const secenekler = { day: "numeric", month: "long" };
+    if (t.getFullYear() !== new Date().getFullYear()) secenekler.year = "numeric";
+    return t.toLocaleDateString("tr-TR", secenekler);
   }
 
   // Bugünden kaç gün sonra (geçmişse eksi). Saatleri sıfırlıyoruz ki yarım gün farkı yuvarlamayı bozmasın.

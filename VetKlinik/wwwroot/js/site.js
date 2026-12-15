@@ -39,7 +39,14 @@ $(function () {
     saatleriGetir();   // form hatayla geri döndüyse hizmet ve tarih zaten seçili olabilir
 });
 
+// Her istekte artan sayaç. Kullanıcı tarihi hızlı değiştirince birden çok istek aynı anda yolda olur;
+// eski istek geç dönerse yeni listenin üstüne yazmasın diye sadece EN SON isteğin cevabını kullanırız.
+var sonIstekNo = 0;
+
 function saatleriGetir() {
+    sonIstekNo++;
+    var buIstekNo = sonIstekNo;
+
     var hizmetId = $("#HizmetId").val();
     var tarih = $("#Tarih").val();   // tarih kutusu her zaman "2026-12-10" biçiminde verir
     var hayvanId = $("#EvcilHayvanId").val();
@@ -56,9 +63,11 @@ function saatleriGetir() {
 
     $.getJSON($alan.data("adres"), parametreler)
         .done(function (hekimler) {
+            if (buIstekNo !== sonIstekNo) return;   // bu arada yeni bir seçim yapılmış: eski cevabı at
             saatleriYaz(hekimler, tarih);
         })
         .fail(function (xhr) {
+            if (buIstekNo !== sonIstekNo) return;
             // 400/404 cevaplarında sunucu { mesaj: "..." } döndürür
             var mesaj = xhr.responseJSON && xhr.responseJSON.mesaj;
             alanaNotYaz(mesaj || "Saatler alınamadı, lütfen sayfayı yenileyin.");
