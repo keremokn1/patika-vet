@@ -1,4 +1,4 @@
-@* 06 / RANDEVU AL: üç adımlı tek sayfa. 01 hayvan → 02 hizmet & tarih → 03 hekim & saat.
+﻿@* 06 / RANDEVU AL: üç adımlı tek sayfa. 01 hayvan → 02 hizmet & tarih → 03 hekim & saat.
    Hizmet ve tarih seçilince boş saatler jQuery ile /api/veterinerler/uygun ucundan gelir (site.js).
    Seçilen saatle form normal POST olarak RandevuController.Al'a gider. *@
 @model RandevuAlViewModel
@@ -84,3 +84,9 @@
         </div>
     </div>
 </div>
+
+@* İstemci tarafı doğrulama: hayvan, hizmet ve tarih boşsa form sunucuya gitmeden uyarı verir.
+   Hekim ve saat seçimi gizli alanda tutulur; onu sunucu kontrol eder ("Listeden bir saat seçin."). *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

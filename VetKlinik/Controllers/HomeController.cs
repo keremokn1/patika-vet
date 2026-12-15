@@ -1,4 +1,4 @@
-// Ana sayfa. Hizmetleri, hekimleri ve klinik bilgisini veritabanından okuyup view'a verir.
+﻿// Ana sayfa. Hizmetleri, hekimleri ve klinik bilgisini veritabanından okuyup view'a verir.
 // Sadece okuma yaptığı ve iş kuralı olmadığı için servis yerine DbContext doğrudan kullanılıyor.
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -34,11 +34,6 @@ public class HomeController : Controller
         };
 
         return View(model);
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
     }
 
     // GET: /Home/SayfaBulunamadi  → 404 durumunda Program.cs'teki UseStatusCodePagesWithReExecute buraya yönlendirir.

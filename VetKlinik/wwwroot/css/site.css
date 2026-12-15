@@ -1,4 +1,4 @@
-/* PATİKA / VET — sitenin tek stil dosyası.
+﻿/* PATİKA / VET — sitenin tek stil dosyası.
    Sıra: değişkenler → fontlar → temel → ortak parçalar (menü, buton, etiket, daire, sahne)
    → ana sayfa bölümleri (1-9) → iç sayfalar (başlık, form, tablo, rozet, mesaj, giriş) → footer → mobil */
 
@@ -642,6 +642,16 @@ a:focus-visible, button:focus-visible {
     font-family: var(--font-baslik);
     font-size: 1.35rem;
     text-align: right;
+}
+
+/* Satır link olduğunda (üye/ziyaretçi) üstüne gelince hafifçe sağa kayar; admin/hekimde href yok, efekt de yok */
+.hizmet-satir[href] {
+    transition: padding-left .4s, color .4s;
+}
+
+.hizmet-satir[href]:hover {
+    padding-left: .5rem;
+    color: var(--lime);
 }
 
 /* --- 4. Ne beklemelisiniz (krem) --- */

@@ -120,17 +120,19 @@
             </div>
         </div>
 
-        @* Veritabanındaki bütün hizmetler. Satırlar Adım 9'da randevu sayfasına link olacak (sayfa henüz yok, boş link koymuyoruz). *@
+        @* Veritabanındaki bütün hizmetler. Satıra tıklayınca o hizmet seçili olarak randevu sayfası açılır.
+           Admin ve hekim randevu almaz: onlarda href null olur, Razor null değerli attribute'u hiç yazmaz → satır tıklanmaz. *@
         <div class="hizmet-listesi" data-reveal="yukari">
             @for (int i = 0; i < Model.Hizmetler.Count; i++)
             {
                 var hizmet = Model.Hizmetler[i];
-                <div class="hizmet-satir">
+                var satirLinki = personel ? null : Url.Action("Al", "Randevu", new { hizmetId = hizmet.Id });
+                <a class="hizmet-satir" href="@satirLinki">
                     <span class="etiket soluk">@((i + 1).ToString("00"))</span>
                     <span class="ad">@hizmet.Ad <span class="aciklama">@hizmet.Aciklama</span></span>
                     <span class="etiket soluk">@hizmet.SureDakika dk</span>
                     <span class="ucret">@hizmet.Ucret.ToString("N2") ₺</span>
-                </div>
+                </a>
             }
         </div>
     </div>
@@ -229,7 +231,8 @@
 </section>
 
 @* ===== 7. PATİKA ASİSTAN TANITIMI (açık gri stüdyo) ===== *@
-@* Basit yer tutucu karakter; gerçek karakter ve /Asistan sayfası Adım 15'te gelecek (o yüzden henüz buton yok). *@
+@* Asistan sayfasının küçük tanıtımı: sade bir monitör-kafa çizimi ve /Asistan sayfasına giden buton.
+   Büyük, hareketli karakter sadece asistan sayfasında (Views/Asistan/_Karakter.cshtml). *@
 <section class="bolum pati-tanitim" data-zemin="studyo">
     <div class="bolum-ic pati-ic">
         <svg class="pati-karakter" viewBox="0 0 200 190" aria-hidden="true">
@@ -247,7 +250,8 @@
             <span class="etiket">10 / Asistan</span>
             <h2 class="serif-baslik mt-3">Merhaba, ben <span class="el-yazisi">Patika.</span></h2>
             <p class="asistan-alt-baslik">Dijital veteriner asistanınız.</p>
-            <p class="mb-0">Aşı takvimini, hekimlerin boş saatlerini ve randevularını bana sorabileceğin sayfa çok yakında burada.</p>
+            <p>Aşı takvimini, hekimlerin boş saatlerini ve randevularını bana sorabilirsin.</p>
+            <a asp-controller="Asistan" asp-action="Index" class="btn-lime mt-3">Asistanla konuş <span class="ok">→</span></a>
         </div>
     </div>
 </section>
